@@ -1,1 +1,2 @@
 # PO_2025_SR1315_SZNAJDER_TOKARZ
+pasożyty
