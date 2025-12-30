@@ -37,6 +37,11 @@ public enum MapDirection {
             case NORTH_WEST->NORTH;
         };
     }
+
+    public MapDirection opposite() {
+        return values()[(ordinal() + 4) % 8];
+    }
+
 //    public MapDirection previous() {
 //        return switch(this){
 //            case NORTH->NORTH_WEST;

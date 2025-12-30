@@ -1,4 +1,175 @@
 package Model.Map;
 
+import Model.Elements.Animal;
+import Model.Elements.Plant;
+import Model.Elements.WorldElement;
+import Model.Util.Boundary;
+import Model.Util.DirectedPosition;
+import Model.Util.MapDirection;
+import Model.Util.Vector2d;
+
+import java.util.*;
+
 public class WorldMap {
+
+    private final Vector2d lowerLeft;
+    private final Vector2d upperRight;
+
+    private final Map<Vector2d, List<Animal>> animals = new HashMap<>();
+    private final Map<Vector2d, Plant> plants = new HashMap<>();
+    private final List<MapChangeListener> observers = new ArrayList<>();
+
+    // DŻUNGLA
+    private final int jungleHeight;
+    private final int jungleWidth;
+    private final int jungleXStart;
+    private final int jungleXEnd;
+    private final int jungleYStart;
+    private final int jungleYEnd;
+
+    public WorldMap(int width, int height) {
+        this.lowerLeft = new Vector2d(0,0);
+        this.upperRight = new Vector2d(width-1,height-1);
+
+        this.jungleHeight = (int) (height * 0.2);
+        this.jungleWidth = (int) (width * 0.2);
+        this.jungleXStart = (width-jungleWidth)/2;
+        this.jungleXEnd = jungleXStart+jungleWidth;
+        this.jungleYStart = (height - jungleHeight) / 2;
+        this.jungleYEnd = jungleYStart + jungleHeight;
+    }
+
+    public Boundary getCurrentBounds() {
+        return new Boundary(lowerLeft, upperRight);
+    }
+
+    // wszystkie zwierzęta na danej pozycji - do późniejszego rozmnażania
+    public List<Animal> getAnimalsAt(Vector2d position) {
+        return animals.getOrDefault(position, List.of());
+    }
+
+    public Plant getPlantAt(Vector2d position) {
+        return plants.get(position);
+    }
+
+    public boolean isJungle(Vector2d position) {
+        return position.getX() >= jungleXStart && position.getX() <= jungleXEnd &&
+                position.getY() >= jungleYStart && position.getY() <= jungleYEnd;
+    }
+
+    public Collection<WorldElement> getAllElements() {
+        List<WorldElement> elements = new ArrayList<>();
+        elements.addAll(getAllAnimals());
+        elements.addAll(getAllPlants());
+        return elements;
+    }
+
+
+    // Zwierzęta
+    public void addAnimal(Animal animal){
+        Vector2d position = animal.getPosition();
+        List<Animal> animalsAtPos = animals.computeIfAbsent(position, _ -> new ArrayList<>());
+        animalsAtPos.add(animal);
+        mapChanged("Animal placed at: " + position);
+    }
+
+    public void removeAnimal(Animal animal) {
+        Vector2d pos = animal.getPosition();
+        List<Animal> animalList = animals.get(pos);
+        if (animalList != null) {
+            animalList.remove(animal);
+            if (animalList.isEmpty()) {
+                animals.remove(pos);
+            }
+            mapChanged("Animal removed from: " + pos);
+        }
+    }
+
+
+    private List<Animal> getAllAnimals() {
+        List<Animal> allAnimals = new ArrayList<>();
+        for (List<Animal> animalsAtPos : animals.values()) {
+            allAnimals.addAll(animalsAtPos);
+        }
+        return allAnimals;
+    }
+
+    public void moveAnimal(Animal animal, int direction){
+
+        Vector2d oldPos = animal.getPosition();
+        removeAnimal(animal);
+        animal.move(direction,this);
+        addAnimal(animal);
+        mapChanged("Animal was moved from position " +oldPos+ "to position " + animal.getPosition());
+
+    }
+
+    // Rośliny
+    public void addPlant(Plant plant) {
+        plants.put(plant.getPosition(), plant);
+    }
+
+    public void removePlant(Plant plant) {
+        plants.remove(plant.getPosition());
+    }
+
+    private List<Plant> getAllPlants() {
+        return new ArrayList<>(plants.values());
+    }
+
+
+
+    //
+    public void addObserver(MapChangeListener observer) {
+        observers.add(observer);
+    }
+
+    public void removeObserver(MapChangeListener observer) {
+        observers.remove(observer);
+    }
+
+    protected void mapChanged(String message){
+        for(MapChangeListener observer : observers){
+            observer.mapChanged(this, message);
+        }
+    }
+
+
+
+
+    public DirectedPosition resolvePosition(Vector2d pos, MapDirection direction){
+        // zawijanie na bokach
+        int x = (pos.getX() + upperRight.getX()+1)%(upperRight.getX()+1);
+        int y = pos.getY();
+
+        // odbijanie góra/dół
+        if (pos.getY()<lowerLeft.getY()){
+            y = lowerLeft.getY()+1;
+            direction = direction.opposite();
+        }
+        else if(pos.getY()>upperRight.getY()){
+            y = upperRight.getY()-1;
+            direction = direction.opposite();
+        }
+
+        Vector2d position =  new Vector2d(x, y);
+
+        return new DirectedPosition(position,direction) ;
+    }
+
+    // Statystyki
+
+    public int animalCount() {
+        return getAllAnimals().size();
+    }
+
+    public int plantCount() {
+        return getAllPlants().size();
+    }
+
+    public int freeSpaces(){
+        int allSpaces = (upperRight.getY()+1)*(upperRight.getX()+1);
+        return allSpaces-animalCount()-plantCount();
+    }
+
 }
