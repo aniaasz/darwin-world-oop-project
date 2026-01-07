@@ -38,6 +38,11 @@ public enum MapDirection {
         };
     }
 
+    public MapDirection rotate(int gene){
+        return values()[(ordinal() + gene) % 8];
+    }
+
+
     public MapDirection opposite() {
         return values()[(ordinal() + 4) % 8];
     }
