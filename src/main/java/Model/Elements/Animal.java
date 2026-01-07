@@ -57,10 +57,7 @@ public abstract class Animal implements WorldElement{
     }
     ///  ????
     public Boolean canReproduce(int minimalEnergyToReproduce){
-        if(energy>=minimalEnergyToReproduce){
-            return true;
-        }
-        return false;
+        return energy >= minimalEnergyToReproduce;
     }
 
 

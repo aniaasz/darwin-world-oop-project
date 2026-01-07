@@ -172,4 +172,12 @@ public class WorldMap {
         return allSpaces-animalCount()-plantCount();
     }
 
+    public Object objectAt(Vector2d pos) {
+        List<Animal> animalsAtPos = animals.get(pos);
+        if (animalsAtPos != null && !animalsAtPos.isEmpty()) {
+            return animalsAtPos.getFirst();
+        }
+        return plants.get(pos);
+    }
+
 }
