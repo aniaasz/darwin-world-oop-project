@@ -2,7 +2,9 @@ package Presenter;
 
 import Model.Elements.Animal;
 import Model.Elements.Plant;
+import Model.Map.MapChangeListener;
 import Model.Map.WorldMap;
+import Model.Simulation.Simulation;
 import Model.Util.Boundary;
 import Model.Util.Vector2d;
 import javafx.application.Platform;
@@ -11,6 +13,7 @@ import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -21,7 +24,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 
-public class SimulationPresenter {
+public class SimulationPresenter implements MapChangeListener {
 
     private WorldMap worldMap;
 
@@ -30,6 +33,23 @@ public class SimulationPresenter {
 
     @FXML
     public Canvas mapGrid;
+
+    @FXML
+    private TextArea consoleArea;
+
+
+    public void setWorldMap(WorldMap worldMap) {
+        this.worldMap = worldMap;
+        worldMap.addObserver(this);
+        drawMap();
+
+    }
+    public void log(String message) {
+        Platform.runLater(() -> {
+            consoleArea.appendText(message + "\n");
+        });
+    }
+
 
     private void clearGrid() {
         GraphicsContext graphics = mapGrid.getGraphicsContext2D();
@@ -43,6 +63,7 @@ public class SimulationPresenter {
         graphics.setFont(new Font("Arial", size));
         graphics.setFill(black);
     }
+
 
     public void drawMap() {
         Boundary bounds = worldMap.getCurrentBounds();
@@ -102,7 +123,27 @@ public class SimulationPresenter {
     }
 
     public void onSimulationStartClicked(){
+        Simulation simulation=new Simulation(
+                10,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0);
 
+        Thread simulationThread=new Thread(simulation);
+        simulationThread.setDaemon(false);
+        simulationThread.start();
 
 
     }

@@ -68,7 +68,7 @@ public class WorldMap {
     // Zwierzęta
     public void addAnimal(Animal animal){
         Vector2d position = animal.getPosition();
-        List<Animal> animalsAtPos = animals.computeIfAbsent(position, _ -> new ArrayList<>());
+        List<Animal> animalsAtPos = animals.computeIfAbsent(position, pos -> new ArrayList<>());
         animalsAtPos.add(animal);
         mapChanged("Animal placed at: " + position);
     }

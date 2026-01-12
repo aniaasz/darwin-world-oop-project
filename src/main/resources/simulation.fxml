@@ -4,6 +4,7 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.control.TextArea?>
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             minHeight="550.0" minWidth="850.0"
@@ -11,6 +12,7 @@
     <center>
         <VBox alignment="TOP_CENTER" prefHeight="342.0" prefWidth="850.0" styleClass="map">
             <Canvas fx:id="mapGrid" />
+            <TextArea fx:id="consoleArea" editable="false" wrapText="true" prefHeight="200" />
         </VBox>
     </center>
 </BorderPane>

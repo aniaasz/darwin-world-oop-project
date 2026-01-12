@@ -26,9 +26,7 @@ public abstract class Animal implements WorldElement{
 
     public void move(int gene, WorldMap worldMap) {
         // rotation
-        for (int i = 0; i < gene; i++) {
-            mapDirection=mapDirection.next();
-        }
+        mapDirection.rotate(gene);
 
         //move
         // narzucenie reguł ruchów na granicach mapy

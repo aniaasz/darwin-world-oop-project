@@ -6,12 +6,12 @@ import java.util.*;
 public class RandomPositionGenerator implements Iterable<Vector2d>{
     private int maxWidth;
     private int maxHeight;
-    private int grassCount;
+    private int count;
 
     public RandomPositionGenerator(int maxWidth, int maxHeight, int grassCount) {
         this.maxWidth = maxWidth;
         this.maxHeight = maxHeight;
-        this.grassCount = grassCount;
+        this.count = grassCount;
     }
     @Override
     public Iterator<Vector2d> iterator(){
@@ -26,7 +26,7 @@ public class RandomPositionGenerator implements Iterable<Vector2d>{
 
         @Override
         public boolean hasNext() {
-            return produced<grassCount;
+            return produced< count;
         }
 
         @Override
