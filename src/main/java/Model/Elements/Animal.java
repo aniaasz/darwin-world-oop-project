@@ -1,6 +1,8 @@
 package Model.Elements;
 
 import Model.Genes.Genome;
+import Model.Map.WorldMap;
+import Model.Util.DirectedPosition;
 import Model.Util.MapDirection;
 import Model.Util.Vector2d;
 
@@ -22,14 +24,19 @@ public abstract class Animal implements WorldElement{
     public Vector2d getPosition() {return position;}
     public MapDirection getMapDirection() {return mapDirection;}
 
-    public void move(int gene) {
+    public void move(int gene, WorldMap worldMap) {
         // rotation
         for (int i = 0; i < gene; i++) {
             mapDirection=mapDirection.next();
         }
 
         //move
-        position=position.add(mapDirection.toUnitVector());
+        // narzucenie reguł ruchów na granicach mapy
+        Vector2d newPos=position.add(mapDirection.toUnitVector());
+        DirectedPosition dirPos = worldMap.resolvePosition(newPos, mapDirection);
+
+        position = dirPos.position();
+        mapDirection = dirPos.direction();
     }
 
     @Override
@@ -50,10 +57,7 @@ public abstract class Animal implements WorldElement{
     }
     ///  ????
     public Boolean canReproduce(int minimalEnergyToReproduce){
-        if(energy>=minimalEnergyToReproduce){
-            return true;
-        }
-        return false;
+        return energy >= minimalEnergyToReproduce;
     }
 
 

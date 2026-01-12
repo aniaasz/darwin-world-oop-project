@@ -1,4 +1,115 @@
 package Presenter;
 
+import Model.Elements.Animal;
+import Model.Elements.Plant;
+import Model.Map.WorldMap;
+import Model.Util.Boundary;
+import Model.Util.Vector2d;
+import javafx.application.Platform;
+import javafx.fxml.FXML;
+import javafx.geometry.VPos;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.TextAlignment;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.UUID;
+
 public class SimulationPresenter {
+
+    private WorldMap worldMap;
+
+    private final static int CELL_WIDTH = 40;
+    private final static int CELL_HEIGHT = 40;
+
+    @FXML
+    public Canvas mapGrid;
+
+    private void clearGrid() {
+        GraphicsContext graphics = mapGrid.getGraphicsContext2D();
+        graphics.setFill(Color.WHITE);
+        graphics.fillRect(0, 0, mapGrid.getWidth(), mapGrid.getHeight());
+    }
+
+    private void configureFont(GraphicsContext graphics, int size, Color black) {
+        graphics.setTextAlign(TextAlignment.CENTER);
+        graphics.setTextBaseline(VPos.CENTER);
+        graphics.setFont(new Font("Arial", size));
+        graphics.setFill(black);
+    }
+
+    public void drawMap() {
+        Boundary bounds = worldMap.getCurrentBounds();
+        int mapHeight = bounds.upperRight().getY() - bounds.lowerLeft().getY() + 1;
+        int mapWidth = bounds.upperRight().getX() - bounds.lowerLeft().getX() + 1;
+
+        mapGrid.setWidth((mapWidth+1) * CELL_WIDTH);
+        mapGrid.setHeight((mapHeight+1) * CELL_HEIGHT);
+
+        GraphicsContext graphics = mapGrid.getGraphicsContext2D();
+
+        clearGrid();
+
+        graphics.setStroke(Color.GRAY);
+        graphics.setLineWidth(1);
+
+        // Pionowe linie
+        for (int x = 0; x < mapGrid.getWidth()+1; x += CELL_WIDTH) {
+            graphics.strokeLine(x, 0, x, mapGrid.getHeight());
+        }
+        // Poziome linie
+        for (int y = 0; y <= mapGrid.getHeight()+1; y += CELL_HEIGHT) {
+            graphics.strokeLine(0, y, mapGrid.getWidth(), y);
+        }
+
+        configureFont(graphics, CELL_HEIGHT/2, Color.BLACK);
+        graphics.setFont(Font.font("Segoe UI Emoji", CELL_HEIGHT * 0.7));
+
+        for(int x = 0; x<mapWidth+1;x++){
+            for(int y = 0; y<mapHeight+1;y++){
+
+                if (x ==0 && y==0){
+                    graphics.fillText("y/x",CELL_WIDTH/2,CELL_HEIGHT/2);
+                }
+                else if(x==0){
+                    graphics.fillText(String.valueOf(bounds.lowerLeft().getY()+(mapHeight-y)),CELL_WIDTH/2,CELL_HEIGHT/2+y*CELL_HEIGHT);
+                }
+                else if(y==0){
+                    graphics.fillText(String.valueOf(bounds.lowerLeft().getX()+x-1),CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2);
+                }
+                else{
+
+                    Vector2d pos = new Vector2d(bounds.lowerLeft().getX()+(x-1), bounds.lowerLeft().getY()+(mapHeight-y));
+                    Object object = worldMap.objectAt(pos);
+
+                    if (object instanceof Plant){
+                        graphics.fillText("\uD83E\uDEB7",CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2+y*CELL_HEIGHT);
+                    }
+                    else if (object instanceof Animal){
+                        graphics.fillText("\uD83D\uDC38",CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2+y*CELL_HEIGHT);
+                    }
+                }
+            }
+        }
+
+
+    }
+
+    public void onSimulationStartClicked(){
+
+
+
+    }
+
+    public void mapChanged(WorldMap worldMap, String message) {
+        Platform.runLater(this::drawMap);
+
+    }
+
 }
