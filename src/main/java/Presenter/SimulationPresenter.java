@@ -66,6 +66,10 @@ public class SimulationPresenter implements MapChangeListener {
 
 
     public void drawMap() {
+        if (worldMap == null) {
+            System.out.println("Brak mapy do narysowania");
+            return;
+        }
         Boundary bounds = worldMap.getCurrentBounds();
         int mapHeight = bounds.upperRight().getY() - bounds.lowerLeft().getY() + 1;
         int mapWidth = bounds.upperRight().getX() - bounds.lowerLeft().getX() + 1;
@@ -123,26 +127,34 @@ public class SimulationPresenter implements MapChangeListener {
     }
 
     public void onSimulationStartClicked(){
+        System.out.println("START SYMULACJI");
+
+        // todo:: wczytywanie danych z konfiguracji
         Simulation simulation=new Simulation(
                 10,
-                3,
+                10,
+                10,
+                5,
+                2,
+                5,
+                15,
+                2,
                 0,
                 0,
                 0,
                 0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
+                10,
                 0,
                 0,
                 0);
 
+        simulation.setPresenter(this);
+        setWorldMap(simulation.getMap());
+
+        Platform.runLater(this::drawMap);
+
         Thread simulationThread=new Thread(simulation);
-        simulationThread.setDaemon(false);
+        simulationThread.setDaemon(true);
         simulationThread.start();
 
 

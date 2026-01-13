@@ -14,17 +14,23 @@ public abstract class Animal implements WorldElement{
     private int age;
     private int offspringNumber;
 
-    public Animal(Vector2d position,Genome genome) {
+    public Animal(Vector2d position,Genome genome, int initialEnergy) {
         this.mapDirection = MapDirection.getRandomDirection();
         this.position = position;
         this.genome = genome;
+        this.energy = initialEnergy;
+    }
+
+    public int getEnergy() {
+        return energy;
     }
 
     @Override
     public Vector2d getPosition() {return position;}
     public MapDirection getMapDirection() {return mapDirection;}
 
-    public void move(int gene, WorldMap worldMap) {
+    public void move(WorldMap worldMap) {
+        int gene = genome.getActiveGene();
         // rotation
         mapDirection.rotate(gene);
 
@@ -35,6 +41,8 @@ public abstract class Animal implements WorldElement{
 
         position = dirPos.position();
         mapDirection = dirPos.direction();
+
+        genome.activateNextGene();
     }
 
     @Override

@@ -94,11 +94,10 @@ public class WorldMap {
         return allAnimals;
     }
 
-    public void moveAnimal(Animal animal, int direction){
-
+    public void moveAnimal(Animal animal){
         Vector2d oldPos = animal.getPosition();
         removeAnimal(animal);
-        animal.move(direction,this);
+        animal.move(this);
         addAnimal(animal);
         mapChanged("Animal was moved from position " +oldPos+ "to position " + animal.getPosition());
 
@@ -108,6 +107,46 @@ public class WorldMap {
     public void addPlant(Plant plant) {
         plants.put(plant.getPosition(), plant);
     }
+
+    private Vector2d getRandomPlantPosition(){
+        Random random = new Random();
+
+        // czy pojawia się w dżungli (80% szans)
+        boolean spawnInJungle = random.nextDouble() < 0.8;
+
+        int x, y;
+
+        if (spawnInJungle) {
+            // losuj w dżungli
+            x = jungleXStart + random.nextInt(jungleWidth);
+            y = jungleYStart + random.nextInt(jungleHeight);
+        } else {
+            // losuj na całej mapie
+            x = random.nextInt(upperRight.getX() + 1);
+            y = random.nextInt(upperRight.getY() + 1);
+        }
+
+        return new Vector2d(x, y);
+    }
+
+    public void addRandomPlant() {
+        Vector2d position = getRandomPlantPosition();
+
+        // todo:: ile maks prob na losowanie?
+        int attempts = 0;
+        while (objectAt(position) instanceof Plant && attempts < 100) {
+            position = getRandomPlantPosition();
+            attempts++;
+        }
+
+        Plant plant = new Plant(position);
+
+        if (!(objectAt(position) instanceof Plant)) {
+            addPlant(plant);
+        }
+    }
+
+
 
     public void removePlant(Plant plant) {
         plants.remove(plant.getPosition());

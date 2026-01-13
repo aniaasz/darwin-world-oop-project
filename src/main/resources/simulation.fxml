@@ -5,10 +5,14 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.canvas.Canvas?>
 <?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.Button?>
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             minHeight="550.0" minWidth="850.0"
             fx:controller="Presenter.SimulationPresenter">
+    <top>
+        <Button text="Start Symulacji" onAction="#onSimulationStartClicked" />
+    </top>
     <center>
         <VBox alignment="TOP_CENTER" prefHeight="342.0" prefWidth="850.0" styleClass="map">
             <Canvas fx:id="mapGrid" />

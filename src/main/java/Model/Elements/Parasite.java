@@ -8,8 +8,8 @@ public class Parasite extends Animal {
     private boolean inPanic;
     private int energyTaken;
 
-    public Parasite(Vector2d position, Genome genome) {
-        super(position, genome);
+    public Parasite(Vector2d position, Genome genome, int initialEnergy) {
+        super(position, genome,initialEnergy);
     }
 
     public void followHost(){}

@@ -7,10 +7,10 @@ public class Plant implements WorldElement {
     private Vector2d position;
     private int energy;
     private Boolean eaten;
-    public Plant(Vector2d position,int energy)
+    public Plant(Vector2d position/*,int energy*/)
     {
         this.position = position;
-        this.energy = energy;
+//        this.energy = energy;
         this.eaten = false;
     }
     public int getEnergy()

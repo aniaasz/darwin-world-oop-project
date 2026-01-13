@@ -26,8 +26,8 @@ public class SimulationApp extends Application {
         BorderPane viewRoot = loader.load();
 
         SimulationPresenter presenter = loader.getController();
-        WorldMap worldMap = new WorldMap(10,3);
-        presenter.setWorldMap(worldMap);
+//        WorldMap worldMap = new WorldMap(10,3);
+//        presenter.setWorldMap(worldMap);
 
         configureStage(primaryStage,viewRoot);
         primaryStage.show();

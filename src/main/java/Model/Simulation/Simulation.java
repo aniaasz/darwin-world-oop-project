@@ -6,6 +6,7 @@ import Model.Genes.Genome;
 import Model.Map.WorldMap;
 import Model.Util.RandomPositionGenerator;
 import Model.Util.Vector2d;
+import Presenter.SimulationPresenter;
 import javafx.application.Platform;
 
 import java.io.FileDescriptor;
@@ -35,9 +36,12 @@ public class Simulation implements Runnable{
     private final int parasiteEnergy; // startowa liczba pasożytów
     private final int parasiteEnergyGain; // energia tracona przez żywiciela na jednego pasożyta (czyli energia którą pasożyt zyskuje od żywiciela)
     private final int parasiteEnergyLoss; // energia tracona przez pasożyta, który stracił żywiciela
-
+    private boolean running = false;
     private WorldMap map;
     private List<GoodAnimal> animals;
+    private int day=0;
+
+    private SimulationPresenter presenter;
 
     public Simulation(int mapHeight, int mapWidth, int grassNum, int grassEnergy,
                       int grassGrowthPerDay, int animalNum, int animalEnergy,
@@ -66,40 +70,115 @@ public class Simulation implements Runnable{
         RandomPositionGenerator randomPositions= new RandomPositionGenerator(mapWidth,mapHeight,animalNum);
         for(Vector2d position: randomPositions){
             try {
-                GoodAnimal animal = new GoodAnimal(position, new Genome(genomeLength));
+                GoodAnimal animal = new GoodAnimal(position, new Genome(genomeLength),animalEnergy);
                 map.addAnimal(animal);
                 animals.add(animal);
+                System.out.println("Stworzono zwierzę na pozycji: " + position + " z energią: " + animalEnergy);
             }catch (Exception e){
                 System.out.println(e.getMessage());
             }
         }
 
+        for(int i = 0; i < grassNum; i++) {
+            map.addRandomPlant();
+        }
+
+        System.out.println("Łącznie zwierząt: " + animals.size());
     }
+
+    public void setPresenter(SimulationPresenter presenter) {
+        this.presenter = presenter;
+    }
+
+    public WorldMap getMap() {
+        return map;
+    }
+
+
+    private boolean shouldContinue() {
+        // todo:: warunki stopu symulacji
+        // Warunki stopu symulacji
+        return !animals.isEmpty() && day < 1000; // na razie losowa liczba aby nie szlo w nieskonczonosc
+    }
+
 
     @Override
     public void run() {
-        int day=0;
-        while(true){
-            final int currentDay=day;
-            // 1. Usunięcie martwych zwierzaków z mapy.
-
-            // 2. Skręt i przemieszczenie każdego zwierzaka.
-
-            // 3. Konsumpcja roślin, na których pola weszły zwierzaki.
-
-            // 4. Rozmnażanie się najedzonych zwierzaków znajdujących się na tym samym polu.
-
-            // 5. Wzrastanie nowych roślin na wybranych polach mapy.
-
+        day=0;
+        running=true;
+        while(running && shouldContinue()){
+            runOneDay();
             day++;
+
+            if (presenter != null) {
+                int currentDay = day;
+                Platform.runLater(() -> presenter.log("Dzień " + currentDay +
+                        " | Zwierzęta: " + animals.size()));
+            }
+
+
             try{
                 Thread.sleep(1000);
             }catch (InterruptedException e){
                 System.out.println(e.getMessage());
+                running=false;
+                break;
             }
         }
 
+        if (presenter != null) {
+            Platform.runLater(() -> {
+                if (animals.isEmpty()) {
+                    presenter.log("KONIEC SYMULACJI: Wszystkie zwierzęta wyginęły!");
+                } else {
+                    presenter.log("KONIEC SYMULACJI");
+                }
+            });
+        }
 
+    }
+    private void runOneDay(){
+        synchronized (animals){
+            // 1. Obniżenie energii i usunięcie martwych zwierzaków z mapy.
+
+            removeAllDeadAnimals();
+
+            // 2. Skręt i przemieszczenie każdego zwierzaka.
+
+            for (GoodAnimal animal : animals) {
+                map.moveAnimal(animal);
+            }
+
+            // 3. Konsumpcja roślin, na których pola weszły zwierzaki.
+
+            // todo:: konsumpcja
+
+            // 4. Rozmnażanie się najedzonych zwierzaków znajdujących się na tym samym polu.
+
+            // todo:: rozmnażanie
+
+            // 5. Wzrastanie nowych roślin na wybranych polach mapy.
+            for (int i = 0; i < grassGrowthPerDay; i++) {
+                map.addRandomPlant();
+            }
+
+
+        }
+
+
+    }
+
+    private void removeAllDeadAnimals(){
+        List<Animal> animalsToRemove = new ArrayList<>();
+
+        for (Animal animal: animals){
+            animal.reduceEnergy(animalEnergyLossPerDay);
+            if (!animal.isAlive()){
+                animalsToRemove.add(animal);
+                map.removeAnimal(animal);
+            }
+        }
+        animals.removeAll(animalsToRemove);
     }
 
 }
