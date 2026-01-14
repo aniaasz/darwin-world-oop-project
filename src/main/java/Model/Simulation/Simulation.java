@@ -2,6 +2,8 @@ package Model.Simulation;
 
 import Model.Elements.Animal;
 import Model.Elements.GoodAnimal;
+import Model.Elements.Parasite;
+import Model.Elements.Plant;
 import Model.Genes.Genome;
 import Model.Map.WorldMap;
 import Model.Util.RandomPositionGenerator;
@@ -13,6 +15,7 @@ import java.io.FileDescriptor;
 import java.io.FileOutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.logging.Level;
@@ -38,7 +41,7 @@ public class Simulation implements Runnable{
     private final int parasiteEnergyLoss; // energia tracona przez pasożyta, który stracił żywiciela
     private boolean running = false;
     private WorldMap map;
-    private List<GoodAnimal> animals;
+    private List<Animal> animals;
     private int day=0;
 
     private SimulationPresenter presenter;
@@ -79,6 +82,21 @@ public class Simulation implements Runnable{
             }
         }
 
+        if (parasiteEnergy>0){
+            randomPositions= new RandomPositionGenerator(mapWidth,mapHeight,parasiteEnergy);
+            for(Vector2d position: randomPositions){
+                try {
+                    Parasite animal = new Parasite(position, new Genome(genomeLength),animalEnergy);
+                    map.addAnimal(animal);
+                    animals.add(animal);
+                    System.out.println("Stworzono pasożyta na pozycji: " + position + " z energią: " + animalEnergy);
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
+
+                }
+            }
+        }
+
         for(int i = 0; i < grassNum; i++) {
             map.addRandomPlant();
         }
@@ -92,6 +110,19 @@ public class Simulation implements Runnable{
 
     public WorldMap getMap() {
         return map;
+    }
+
+    public int getDay() {
+        return day;
+    }
+    public int getAnimalCount() {
+        return animals.size();
+    }
+    public int getPlantCount() {
+        return map.plantCount();
+    }
+    public int getFreeSpaces() {
+        return map.freeSpaces();
     }
 
 
@@ -110,12 +141,6 @@ public class Simulation implements Runnable{
             runOneDay();
             day++;
 
-            if (presenter != null) {
-                int currentDay = day;
-                Platform.runLater(() -> presenter.log("Dzień " + currentDay +
-                        " | Zwierzęta: " + animals.size()));
-            }
-
 
             try{
                 Thread.sleep(1000);
@@ -126,15 +151,15 @@ public class Simulation implements Runnable{
             }
         }
 
-        if (presenter != null) {
-            Platform.runLater(() -> {
-                if (animals.isEmpty()) {
-                    presenter.log("KONIEC SYMULACJI: Wszystkie zwierzęta wyginęły!");
-                } else {
-                    presenter.log("KONIEC SYMULACJI");
-                }
-            });
-        }
+//        if (presenter != null) {
+//            Platform.runLater(() -> {
+//                if (animals.isEmpty()) {
+//                    presenter.log("KONIEC SYMULACJI: Wszystkie zwierzęta wyginęły!");
+//                } else {
+//                    presenter.log("KONIEC SYMULACJI");
+//                }
+//            });
+//        }
 
     }
     private void runOneDay(){
@@ -145,13 +170,19 @@ public class Simulation implements Runnable{
 
             // 2. Skręt i przemieszczenie każdego zwierzaka.
 
-            for (GoodAnimal animal : animals) {
+            for (Animal animal : animals) {
                 map.moveAnimal(animal);
             }
 
             // 3. Konsumpcja roślin, na których pola weszły zwierzaki.
 
-            // todo:: konsumpcja
+            eatPlants();
+
+            System.out.println("Po jedzeniu:");
+            for (Animal animal : animals) {
+                System.out.println("  Pozycja: " + animal.getPosition() +
+                        ": energia: " + animal.getEnergy());
+            }
 
             // 4. Rozmnażanie się najedzonych zwierzaków znajdujących się na tym samym polu.
 
@@ -163,6 +194,10 @@ public class Simulation implements Runnable{
             }
 
 
+        }
+
+        if (presenter != null) {
+            presenter.updateStatistics(this);
         }
 
 
@@ -179,6 +214,26 @@ public class Simulation implements Runnable{
             }
         }
         animals.removeAll(animalsToRemove);
+    }
+
+    private void eatPlants(){
+        for (Animal animal: animals){
+            Vector2d pos = animal.getPosition();
+            Plant plant = map.getPlantAt(pos);
+            if (plant != null){
+//                List<Animal> animalsAtPos = map.getAnimalsAt(pos);
+//                Animal strongestAnimal = animalsAtPos.stream()
+//                        .max(Comparator.comparingInt(Animal::getEnergy))
+//                        .orElse(null);
+//
+//                if (strongestAnimal == animal){
+//                    animal.addEnergy(grassEnergy);
+//                    map.removePlant(plant);
+//                }
+                animal.addEnergy(grassEnergy);
+                map.removePlant(plant);
+            }
+        }
     }
 
 }

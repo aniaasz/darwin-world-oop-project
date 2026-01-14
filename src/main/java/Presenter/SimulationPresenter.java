@@ -1,6 +1,8 @@
 package Presenter;
 
 import Model.Elements.Animal;
+import Model.Elements.GoodAnimal;
+import Model.Elements.Parasite;
 import Model.Elements.Plant;
 import Model.Map.MapChangeListener;
 import Model.Map.WorldMap;
@@ -36,6 +38,19 @@ public class SimulationPresenter implements MapChangeListener {
 
     @FXML
     private TextArea consoleArea;
+
+    @FXML
+    public Label dayLabel;
+
+    @FXML
+    public Label animalCountLabel;
+
+    @FXML
+    public Label plantCountLabel;
+
+    @FXML
+    public Label freeSpacesLabel;
+
 
 
     public void setWorldMap(WorldMap worldMap) {
@@ -116,8 +131,10 @@ public class SimulationPresenter implements MapChangeListener {
                     if (object instanceof Plant){
                         graphics.fillText("\uD83E\uDEB7",CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2+y*CELL_HEIGHT);
                     }
-                    else if (object instanceof Animal){
+                    else if (object instanceof GoodAnimal){
                         graphics.fillText("\uD83D\uDC38",CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2+y*CELL_HEIGHT);
+                    } else if (object instanceof Parasite) {
+                        graphics.fillText("\uD83D\uDC1B",CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2+y*CELL_HEIGHT);
                     }
                 }
             }
@@ -144,7 +161,7 @@ public class SimulationPresenter implements MapChangeListener {
                 0,
                 0,
                 10,
-                0,
+                5,
                 0,
                 0);
 
@@ -163,6 +180,15 @@ public class SimulationPresenter implements MapChangeListener {
     public void mapChanged(WorldMap worldMap, String message) {
         Platform.runLater(this::drawMap);
 
+    }
+
+    public void updateStatistics(Simulation simulation) {
+        Platform.runLater(() -> {
+            dayLabel.setText("Dzień: " + simulation.getDay());
+            animalCountLabel.setText("Zwierzęta: " + simulation.getAnimalCount());
+            plantCountLabel.setText("Rośliny: " + simulation.getPlantCount());
+            freeSpacesLabel.setText("Wolne pola: " + simulation.getFreeSpaces());
+        });
     }
 
 }
