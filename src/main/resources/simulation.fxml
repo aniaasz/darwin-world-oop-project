@@ -4,6 +4,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
+<?import javafx.scene.text.Font?>
 <BorderPane minHeight="550.0" minWidth="850.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Presenter.SimulationPresenter">
     <left>
         <VBox prefHeight="550.0" prefWidth="150.0">
@@ -16,7 +17,36 @@
     <center>
         <VBox alignment="TOP_CENTER" prefHeight="342.0" prefWidth="850.0" styleClass="map">
             <Canvas fx:id="mapGrid" />
-<!--            <TextArea fx:id="consoleArea" editable="false" prefHeight="50.0" prefWidth="788.0" wrapText="true" />-->
+            <HBox>
+                <VBox>
+                    <Label text="Konfiguracja">
+                        <font>
+                            <Font size="24"/>
+                        </font>
+                    </Label>
+                    <Label text="Map height"/>
+                    <TextField fx:id="mapHeightField" promptText="0"/>
+                    <Label text="Map width"/>
+                    <TextField fx:id="mapWidthField" promptText="0"/>
+                <Label text="Number of animals"/>
+                <TextField fx:id="animalNumField" promptText="0"/>
+                </VBox>
+                    <VBox>
+                    <Label text="Animal energy loss per day"/>
+                    <TextField fx:id="animalEnergyLossField" promptText="0"/>
+                    <Label text="Animal start energy"/>
+                    <TextField fx:id="animalStartEnergyField" promptText="0"/>
+                    <Label text="Animal minimal energy to reproduce"/>
+                    <TextField fx:id="animalMinEnergyToReproduceField" promptText="0"/>
+                    <Label text="Energy used to reproduce"/>
+                    <TextField fx:id="animalEnergyToReproduce" promptText="0"/>
+                    </VBox>
+
+
+
+
+
+            </HBox>
         </VBox>
     </center>
     <right>

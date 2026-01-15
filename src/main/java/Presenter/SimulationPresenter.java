@@ -30,8 +30,8 @@ public class SimulationPresenter implements MapChangeListener {
 
     private WorldMap worldMap;
 
-    private final static int CELL_WIDTH = 40;
-    private final static int CELL_HEIGHT = 40;
+    private static int CELL_WIDTH = 40; //todo: skalowanie rozmiaru komorek
+    private static int CELL_HEIGHT = 40;
 
     @FXML
     public Canvas mapGrid;
@@ -51,6 +51,23 @@ public class SimulationPresenter implements MapChangeListener {
     @FXML
     public Label freeSpacesLabel;
 
+    @FXML
+    public TextField animalNumField;
+
+    @FXML
+    public TextField mapWidthField;
+    @FXML
+    public TextField mapHeightField;
+    @FXML
+    public TextField animalEnergyLossField;
+    @FXML
+    public TextField animalStartEnergyField;
+
+    @FXML
+    public TextField animalMinEnergyToReproduceField;
+
+    @FXML
+    public TextField animalEnergyToReproduce;
 
 
     public void setWorldMap(WorldMap worldMap) {
@@ -147,24 +164,24 @@ public class SimulationPresenter implements MapChangeListener {
         System.out.println("START SYMULACJI");
 
         // todo:: wczytywanie danych z konfiguracji
-        Simulation simulation=new Simulation(
-                10,
-                10,
-                10,
-                5,
-                2,
-                5,
-                15,
-                2,
-                0,
-                0,
-                0,
-                0,
-                10,
-                5,
-                0,
-                0);
-
+//        Simulation simulation=new Simulation(
+//                10,
+//                10,
+//                10,
+//                5,
+//                2,
+//                5,
+//                15,
+//                2,
+//                0,
+//                0,
+//                0,
+//                0,
+//                10,
+//                5,
+//                0,
+//                0);
+        Simulation simulation=getConfiguration();
         simulation.setPresenter(this);
         setWorldMap(simulation.getMap());
 
@@ -189,6 +206,35 @@ public class SimulationPresenter implements MapChangeListener {
             plantCountLabel.setText("Rośliny: " + simulation.getPlantCount());
             freeSpacesLabel.setText("Wolne pola: " + simulation.getFreeSpaces());
         });
+    }
+
+    public Simulation getConfiguration() {
+        int animalNum = Integer.parseInt(animalNumField.getText());
+        int mapWidth = Integer.parseInt(mapWidthField.getText());
+        int mapHeight = Integer.parseInt(mapHeightField.getText());
+        int animalEnergy=Integer.parseInt(animalStartEnergyField.getText());
+        int animalEnergyLoss=Integer.parseInt(animalEnergyLossField.getText());
+        int minEnergyToReproduce=Integer.parseInt(animalMinEnergyToReproduceField.getText());
+        int reproduceEnergy=Integer.parseInt(animalEnergyToReproduce.getText());
+        Simulation simulation = new Simulation(
+                    mapHeight,
+                    mapWidth,
+                    10,
+                    5,
+                    2,
+                    animalNum,
+                    animalEnergy,
+                    animalEnergyLoss,
+                    minEnergyToReproduce,
+                    reproduceEnergy,
+                    0,
+                    0,
+                    10,
+                    5,
+                    0,
+                    0);
+
+            return simulation;
     }
 
 }
