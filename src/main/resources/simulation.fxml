@@ -1,16 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.canvas.Canvas?>
-<BorderPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            minHeight="550.0" minWidth="850.0"
-            fx:controller="Presenter.SimulationPresenter">
+<?import javafx.scene.canvas.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane minHeight="550.0" minWidth="850.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Presenter.SimulationPresenter">
+    <left>
+        <VBox prefHeight="550.0" prefWidth="150.0">
+            <Label text="Sterowanie" />
+            <Button onAction="#onSimulationStartClicked" text="Start Symulacji" />
+
+        </VBox>
+
+    </left>
     <center>
         <VBox alignment="TOP_CENTER" prefHeight="342.0" prefWidth="850.0" styleClass="map">
             <Canvas fx:id="mapGrid" />
+<!--            <TextArea fx:id="consoleArea" editable="false" prefHeight="50.0" prefWidth="788.0" wrapText="true" />-->
         </VBox>
     </center>
+    <right>
+        <VBox prefHeight="550.0" prefWidth="250.0">
+            <Label text="Statystyki" />
+            <Label fx:id="dayLabel" text="Dzień: 0" />
+            <Label fx:id="animalCountLabel" text="Zwierzęta: 0" />
+            <Label fx:id="plantCountLabel" text="Rośliny: 0" />
+            <Label fx:id="freeSpacesLabel" text="Wolne pola: 0" />
+            <Label fx:id="avgEnergyLabel" text="Średnia energia: 0" />
+            <Label fx:id="avgLifespanLabel" text="Średnia długość życia: 0" />
+            <Label fx:id="avgChildrenLabel" text="Średnia liczba dzieci: 0" />
+
+            <Label text="Najpopularniejsze genotypy:" />
+            <TextArea fx:id="genotypesArea" editable="false" prefHeight="100" wrapText="true" />
+
+        </VBox>
+    </right>
 </BorderPane>

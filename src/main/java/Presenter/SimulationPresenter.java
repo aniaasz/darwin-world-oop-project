@@ -1,8 +1,12 @@
 package Presenter;
 
 import Model.Elements.Animal;
+import Model.Elements.GoodAnimal;
+import Model.Elements.Parasite;
 import Model.Elements.Plant;
+import Model.Map.MapChangeListener;
 import Model.Map.WorldMap;
+import Model.Simulation.Simulation;
 import Model.Util.Boundary;
 import Model.Util.Vector2d;
 import javafx.application.Platform;
@@ -11,6 +15,7 @@ import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -21,7 +26,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 
-public class SimulationPresenter {
+public class SimulationPresenter implements MapChangeListener {
 
     private WorldMap worldMap;
 
@@ -30,6 +35,36 @@ public class SimulationPresenter {
 
     @FXML
     public Canvas mapGrid;
+
+    @FXML
+    private TextArea consoleArea;
+
+    @FXML
+    public Label dayLabel;
+
+    @FXML
+    public Label animalCountLabel;
+
+    @FXML
+    public Label plantCountLabel;
+
+    @FXML
+    public Label freeSpacesLabel;
+
+
+
+    public void setWorldMap(WorldMap worldMap) {
+        this.worldMap = worldMap;
+        worldMap.addObserver(this);
+        drawMap();
+
+    }
+    public void log(String message) {
+        Platform.runLater(() -> {
+            consoleArea.appendText(message + "\n");
+        });
+    }
+
 
     private void clearGrid() {
         GraphicsContext graphics = mapGrid.getGraphicsContext2D();
@@ -44,7 +79,12 @@ public class SimulationPresenter {
         graphics.setFill(black);
     }
 
+
     public void drawMap() {
+        if (worldMap == null) {
+            System.out.println("Brak mapy do narysowania");
+            return;
+        }
         Boundary bounds = worldMap.getCurrentBounds();
         int mapHeight = bounds.upperRight().getY() - bounds.lowerLeft().getY() + 1;
         int mapWidth = bounds.upperRight().getX() - bounds.lowerLeft().getX() + 1;
@@ -91,8 +131,10 @@ public class SimulationPresenter {
                     if (object instanceof Plant){
                         graphics.fillText("\uD83E\uDEB7",CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2+y*CELL_HEIGHT);
                     }
-                    else if (object instanceof Animal){
+                    else if (object instanceof GoodAnimal){
                         graphics.fillText("\uD83D\uDC38",CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2+y*CELL_HEIGHT);
+                    } else if (object instanceof Parasite) {
+                        graphics.fillText("\uD83D\uDC1B",CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2+y*CELL_HEIGHT);
                     }
                 }
             }
@@ -102,7 +144,35 @@ public class SimulationPresenter {
     }
 
     public void onSimulationStartClicked(){
+        System.out.println("START SYMULACJI");
 
+        // todo:: wczytywanie danych z konfiguracji
+        Simulation simulation=new Simulation(
+                10,
+                10,
+                10,
+                5,
+                2,
+                5,
+                15,
+                2,
+                0,
+                0,
+                0,
+                0,
+                10,
+                5,
+                0,
+                0);
+
+        simulation.setPresenter(this);
+        setWorldMap(simulation.getMap());
+
+        Platform.runLater(this::drawMap);
+
+        Thread simulationThread=new Thread(simulation);
+        simulationThread.setDaemon(true);
+        simulationThread.start();
 
 
     }
@@ -110,6 +180,15 @@ public class SimulationPresenter {
     public void mapChanged(WorldMap worldMap, String message) {
         Platform.runLater(this::drawMap);
 
+    }
+
+    public void updateStatistics(Simulation simulation) {
+        Platform.runLater(() -> {
+            dayLabel.setText("Dzień: " + simulation.getDay());
+            animalCountLabel.setText("Zwierzęta: " + simulation.getAnimalCount());
+            plantCountLabel.setText("Rośliny: " + simulation.getPlantCount());
+            freeSpacesLabel.setText("Wolne pola: " + simulation.getFreeSpaces());
+        });
     }
 
 }

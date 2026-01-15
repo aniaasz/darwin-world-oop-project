@@ -1,14 +1,22 @@
 package Presenter;
 
+import Model.Map.WorldMap;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
+import java.io.PrintStream;
+
 public class SimulationApp extends Application {
     @Override
     public void start(Stage primaryStage) throws Exception {
+        System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out)));
+        System.setErr(new PrintStream(new FileOutputStream(FileDescriptor.err)));
+
         FXMLLoader loader = new FXMLLoader(); // zainicjowanie wczytywania FXML
 
         // wczytanie zasobu z katalogu resources (uniwersalny sposób)
@@ -18,6 +26,8 @@ public class SimulationApp extends Application {
         BorderPane viewRoot = loader.load();
 
         SimulationPresenter presenter = loader.getController();
+//        WorldMap worldMap = new WorldMap(10,3);
+//        presenter.setWorldMap(worldMap);
 
         configureStage(primaryStage,viewRoot);
         primaryStage.show();
