@@ -9,7 +9,59 @@
     <left>
         <VBox prefHeight="550.0" prefWidth="150.0">
             <Label text="Sterowanie" />
-            <Button onAction="#onSimulationStartClicked" text="Start Symulacji" />
+<!--            <Button onAction="#onSimulationStartClicked" text="Start simulation Basic Mode" />-->
+<!--            <Button onAction="#onParasiteSimulationStartClicked" text="Start simulation Parasite Mode" />-->
+
+
+            <VBox>
+                    <Label text="Konfiguracja">
+                        <font>
+                            <Font size="24"/>
+                        </font>
+                    </Label>
+                    <ComboBox fx:id="speedBox">
+
+                    </ComboBox>
+                    <Label text="Map height"/>
+                    <TextField fx:id="mapHeightField" text="0"/>
+                    <Label text="Map width"/>
+                    <TextField fx:id="mapWidthField" text="0"/>
+                    <Label text="Number of animals"/>
+                    <TextField fx:id="animalNumField" text="0"/>
+
+                    <Label text="Animal energy loss per day"/>
+                    <TextField fx:id="animalEnergyLossField" text="0"/>
+                    <Label text="Animal start energy"/>
+                    <TextField fx:id="animalStartEnergyField" text="0"/>
+                    <Label text="Animal minimal energy to reproduce"/>
+                    <TextField fx:id="animalMinEnergyToReproduceField" text="0"/>
+                    <Label text="Energy used to reproduce"/>
+                    <TextField fx:id="animalEnergyToReproduce" text="0"/>
+                    <Label text="Grass number"/>
+                    <TextField fx:id="grassNumField" text="0"/>
+                    <Label text="Grass energy"/>
+                    <TextField fx:id="grassEnergyField" text="0"/>
+                    <Label text="Grass growth per day"/>
+                    <TextField fx:id="grassGrowthField" text="0"/>
+                    <Label text="Genome length"/>
+                    <TextField fx:id="genomeLengthField" text="0"/>
+                <Label text="Min mutation number"/>
+                <TextField fx:id="minMutationNumField" text="0"/>
+                <Label text="Max mutation number"/>
+                <TextField fx:id="maxMutationNumField" text="0"/>
+                <Label text="Parasite number"/>
+                <TextField fx:id="parasiteNumberField" text="0"/>
+                <Label text="Parasite energy loss "/>
+                <TextField fx:id="parasiteEnergyLossField" text="0"/>
+                <Label text="Parasite energy gain"/>
+                <TextField fx:id="parasiteEnergyGainField" text="0"/>
+
+                <Button onAction="#onSimulationStartClicked" text="Start simulation Basic Mode" />
+                <Button onAction="#onParasiteSimulationStartClicked" text="Start simulation Parasite Mode" />
+
+                </VBox>
+
+
 
         </VBox>
 
@@ -17,36 +69,7 @@
     <center>
         <VBox alignment="TOP_CENTER" prefHeight="342.0" prefWidth="850.0" styleClass="map">
             <Canvas fx:id="mapGrid" />
-            <HBox>
-                <VBox>
-                    <Label text="Konfiguracja">
-                        <font>
-                            <Font size="24"/>
-                        </font>
-                    </Label>
-                    <Label text="Map height"/>
-                    <TextField fx:id="mapHeightField" promptText="0"/>
-                    <Label text="Map width"/>
-                    <TextField fx:id="mapWidthField" promptText="0"/>
-                <Label text="Number of animals"/>
-                <TextField fx:id="animalNumField" promptText="0"/>
-                </VBox>
-                    <VBox>
-                    <Label text="Animal energy loss per day"/>
-                    <TextField fx:id="animalEnergyLossField" promptText="0"/>
-                    <Label text="Animal start energy"/>
-                    <TextField fx:id="animalStartEnergyField" promptText="0"/>
-                    <Label text="Animal minimal energy to reproduce"/>
-                    <TextField fx:id="animalMinEnergyToReproduceField" promptText="0"/>
-                    <Label text="Energy used to reproduce"/>
-                    <TextField fx:id="animalEnergyToReproduce" promptText="0"/>
-                    </VBox>
 
-
-
-
-
-            </HBox>
         </VBox>
     </center>
     <right>

@@ -36,7 +36,7 @@ public class Simulation implements Runnable{
     private final int minMutationNum; // minimalna liczba mutacji u potomków (może być równa 0),
     private final int maxMutationNum; // maksymalna liczba mutacji u potomków (może być równa 0),
     private final int genomeLenth; // długość genomu zwierzaków
-    private final int parasiteEnergy; // startowa liczba pasożytów
+    private final int parasiteNum; // startowa liczba pasożytów
     private final int parasiteEnergyGain; // energia tracona przez żywiciela na jednego pasożyta (czyli energia którą pasożyt zyskuje od żywiciela)
     private final int parasiteEnergyLoss; // energia tracona przez pasożyta, który stracił żywiciela
     private boolean running = false;
@@ -50,7 +50,7 @@ public class Simulation implements Runnable{
                       int grassGrowthPerDay, int animalNum, int animalEnergy,
                       int animalEnergyLossPerDay, int minimalEnergyToReproduce, int reproduceEnergy,
                       int minMutationNum, int maxMutationNum, int genomeLength,
-                      int parasiteEnergy, int parasiteEnergyGain, int parasiteEnergyLoss) {
+                      int parasiteNum, int parasiteEnergyGain, int parasiteEnergyLoss) {
         this.mapHeight = mapHeight;
         this.mapWidth = mapWidth;
         this.grassNum = grassNum;
@@ -64,7 +64,7 @@ public class Simulation implements Runnable{
         this.minMutationNum = minMutationNum;
         this.maxMutationNum = maxMutationNum;
         this.genomeLenth = genomeLength;
-        this.parasiteEnergy = parasiteEnergy;
+        this.parasiteNum = parasiteNum;
         this.parasiteEnergyGain = parasiteEnergyGain;
         this.parasiteEnergyLoss = parasiteEnergyLoss;
 
@@ -82,8 +82,8 @@ public class Simulation implements Runnable{
             }
         }
 
-        if (parasiteEnergy>0){
-            randomPositions= new RandomPositionGenerator(mapWidth,mapHeight,parasiteEnergy);
+        if (parasiteNum>0){
+            randomPositions= new RandomPositionGenerator(mapWidth,mapHeight,parasiteNum);
             for(Vector2d position: randomPositions){
                 try {
                     Parasite animal = new Parasite(position, new Genome(genomeLength),animalEnergy);

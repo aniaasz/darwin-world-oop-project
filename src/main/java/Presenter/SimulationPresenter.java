@@ -10,6 +10,7 @@ import Model.Simulation.Simulation;
 import Model.Util.Boundary;
 import Model.Util.Vector2d;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
@@ -30,8 +31,8 @@ public class SimulationPresenter implements MapChangeListener {
 
     private WorldMap worldMap;
 
-    private static int CELL_WIDTH = 40; //todo: skalowanie rozmiaru komorek
-    private static int CELL_HEIGHT = 40;
+    private static int CELL_WIDTH;
+    private static int CELL_HEIGHT;
 
     @FXML
     public Canvas mapGrid;
@@ -68,6 +69,33 @@ public class SimulationPresenter implements MapChangeListener {
 
     @FXML
     public TextField animalEnergyToReproduce;
+    @FXML
+    public TextField grassNumField;
+    @FXML
+    public TextField grassEnergyField;
+
+    @FXML
+    public TextField grassGrowthField;
+
+    @FXML
+    public TextField genomeLengthField;
+
+    @FXML
+    public TextField minMutationNumField;
+
+    @FXML
+    public TextField maxMutationNumField;
+
+    @FXML
+    public TextField parasiteNumberField;
+
+    @FXML
+    public TextField parasiteEnergyLossField;
+
+    @FXML
+    public TextField parasiteEnergyGainField;
+
+
 
 
     public void setWorldMap(WorldMap worldMap) {
@@ -161,27 +189,16 @@ public class SimulationPresenter implements MapChangeListener {
     }
 
     public void onSimulationStartClicked(){
-        System.out.println("START SYMULACJI");
+        startSimulation(true);
 
-        // todo:: wczytywanie danych z konfiguracji
-//        Simulation simulation=new Simulation(
-//                10,
-//                10,
-//                10,
-//                5,
-//                2,
-//                5,
-//                15,
-//                2,
-//                0,
-//                0,
-//                0,
-//                0,
-//                10,
-//                5,
-//                0,
-//                0);
-        Simulation simulation=getConfiguration();
+    }
+    public void onParasiteSimulationStartClicked(ActionEvent actionEvent) {
+        startSimulation(false);
+    }
+
+    public void startSimulation(boolean basic_mode){
+        System.out.println("START SYMULACJI");
+        Simulation simulation=getConfiguration(basic_mode);
         simulation.setPresenter(this);
         setWorldMap(simulation.getMap());
 
@@ -190,7 +207,6 @@ public class SimulationPresenter implements MapChangeListener {
         Thread simulationThread=new Thread(simulation);
         simulationThread.setDaemon(true);
         simulationThread.start();
-
 
     }
 
@@ -208,7 +224,7 @@ public class SimulationPresenter implements MapChangeListener {
         });
     }
 
-    public Simulation getConfiguration() {
+    public Simulation getConfiguration(boolean basic_mode) {
         int animalNum = Integer.parseInt(animalNumField.getText());
         int mapWidth = Integer.parseInt(mapWidthField.getText());
         int mapHeight = Integer.parseInt(mapHeightField.getText());
@@ -216,25 +232,59 @@ public class SimulationPresenter implements MapChangeListener {
         int animalEnergyLoss=Integer.parseInt(animalEnergyLossField.getText());
         int minEnergyToReproduce=Integer.parseInt(animalMinEnergyToReproduceField.getText());
         int reproduceEnergy=Integer.parseInt(animalEnergyToReproduce.getText());
-        Simulation simulation = new Simulation(
+        int grassNum = Integer.parseInt(grassNumField.getText());
+        int grassEnergy=Integer.parseInt(grassEnergyField.getText());
+        int grassGrowth=Integer.parseInt(grassGrowthField.getText());
+        int genomeLength=Integer.parseInt(genomeLengthField.getText());
+        int minMutationNum=Integer.parseInt(minMutationNumField.getText());
+        int maxMutationNum=Integer.parseInt(maxMutationNumField.getText());
+        int parasiteNum=Integer.parseInt(parasiteNumberField.getText());
+        int parasiteEnergyLoss=Integer.parseInt(parasiteEnergyLossField.getText());
+        int parasiteEnergyGain=Integer.parseInt(parasiteEnergyGainField.getText());
+        Simulation simulation;
+        if (basic_mode) {
+            simulation = new Simulation(
                     mapHeight,
                     mapWidth,
-                    10,
-                    5,
-                    2,
+                    grassNum,
+                    grassEnergy,
+                    grassGrowth,
                     animalNum,
                     animalEnergy,
                     animalEnergyLoss,
                     minEnergyToReproduce,
                     reproduceEnergy,
+                    minMutationNum,
+                    maxMutationNum,
+                    genomeLength,
                     0,
-                    0,
-                    10,
-                    5,
                     0,
                     0);
+        }else{
+            simulation = new Simulation(
+                    mapHeight,
+                    mapWidth,
+                    grassNum,
+                    grassEnergy,
+                    grassGrowth,
+                    animalNum,
+                    animalEnergy,
+                    animalEnergyLoss,
+                    minEnergyToReproduce,
+                    reproduceEnergy,
+                    minMutationNum,
+                    maxMutationNum,
+                    genomeLength,
+                    parasiteNum,
+                    parasiteEnergyGain,
+                    parasiteEnergyLoss);
+        }
 
+
+        CELL_HEIGHT=500/Math.max(mapHeight, mapWidth);
+        CELL_WIDTH=CELL_HEIGHT;
             return simulation;
     }
+
 
 }
