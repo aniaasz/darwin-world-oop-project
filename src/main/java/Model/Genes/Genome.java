@@ -1,5 +1,6 @@
 package Model.Genes;
 
+import java.util.List;
 import java.util.Random;
 
 public class Genome {
@@ -30,5 +31,31 @@ public class Genome {
             genesArr[i] = random.nextInt(8);
         }
         return genesArr;
+    }
+
+    public static Genome crossGenes(int minMutation, int maxMutation, int len,Genome strongGenes, int strongEnergy,Genome weakGenes, int weakEnergy){
+        int totalEnergy = strongEnergy + weakEnergy;
+        int split = Math.round((float) strongEnergy / totalEnergy * len);
+        int[] childGenes = new int[len];
+
+        boolean startFromLeft = random.nextBoolean();
+        // todo:: sprawdzenie czy na pewno dobrze się kopiują geny
+        if (startFromLeft){
+            System.arraycopy(strongGenes.genes, 0, childGenes, 0, split);
+            System.arraycopy(weakGenes.genes, split, childGenes, split, len - split);
+        }
+        else {
+            System.arraycopy(strongGenes.genes, len - split, childGenes, len-split, split);
+            System.arraycopy(weakGenes.genes, 0, childGenes, 0, len - split);
+        }
+
+        int mutationsCount = random.nextInt(minMutation,maxMutation+1);
+        // todo:: powtarzanie się losowanych indeksów do mutacji?
+        for (int i = 0; i < mutationsCount; i++) {
+            int randomIndex = random.nextInt(len);
+            childGenes[randomIndex] = random.nextInt(8);
+        }
+
+        return new Genome(childGenes);
     }
 }

@@ -15,6 +15,7 @@ import javafx.fxml.FXML;
 import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -33,6 +34,9 @@ public class SimulationPresenter implements MapChangeListener {
 
     private static int CELL_WIDTH;
     private static int CELL_HEIGHT;
+
+    private Simulation simulation;
+    private Thread simulationThread;
 
     @FXML
     public Canvas mapGrid;
@@ -95,7 +99,48 @@ public class SimulationPresenter implements MapChangeListener {
     @FXML
     public TextField parasiteEnergyGainField;
 
+    @FXML
+    public Label avgEnergyLabel;
+    @FXML
+    public Label avgLifespanLabel;
+    @FXML
+    public Label avgChildrenLabel;
+    @FXML
+    private Button pauseButton;
 
+
+    @FXML
+    public void onPauseClicked() {
+        if (simulation != null) {
+            simulation.togglePause();
+
+            if (simulation.isPaused()) {
+                pauseButton.setText("Wznów");
+            } else {
+                pauseButton.setText("Zastopuj");
+            }
+        }
+    }
+
+    @FXML
+    public void onStopClicked() {
+        if (simulation != null) {
+            simulation.stop();
+            simulation = null;
+            pauseButton.setText("Zastopuj");
+
+            Platform.runLater(() -> {
+                clearGrid();
+                dayLabel.setText("Dzień: 0");
+                animalCountLabel.setText("Zwierzęta: 0");
+                plantCountLabel.setText("Rośliny: 0");
+                freeSpacesLabel.setText("Wolne pola: 0");
+                avgEnergyLabel.setText("Średnia energia: 0");
+                avgLifespanLabel.setText("Średnia długość życia: 0");
+                avgChildrenLabel.setText("Średnia liczba dzieci: 0");
+            });
+        }
+    }
 
 
     public void setWorldMap(WorldMap worldMap) {
@@ -197,14 +242,17 @@ public class SimulationPresenter implements MapChangeListener {
     }
 
     public void startSimulation(boolean basic_mode){
+        if (simulation != null) {
+            simulation.stop();
+        }
         System.out.println("START SYMULACJI");
-        Simulation simulation=getConfiguration(basic_mode);
+        simulation=getConfiguration(basic_mode);
         simulation.setPresenter(this);
         setWorldMap(simulation.getMap());
 
         Platform.runLater(this::drawMap);
 
-        Thread simulationThread=new Thread(simulation);
+        simulationThread = new Thread(simulation);
         simulationThread.setDaemon(true);
         simulationThread.start();
 
@@ -221,6 +269,10 @@ public class SimulationPresenter implements MapChangeListener {
             animalCountLabel.setText("Zwierzęta: " + simulation.getAnimalCount());
             plantCountLabel.setText("Rośliny: " + simulation.getPlantCount());
             freeSpacesLabel.setText("Wolne pola: " + simulation.getFreeSpaces());
+            avgEnergyLabel.setText("Średnia energia: " + simulation.averageEnergy());
+            avgLifespanLabel.setText("Średnia długość życia: " + simulation.averageLifespan());
+            avgChildrenLabel.setText("Średnia liczba dzieci: " + simulation.averageChildCount());
+            // todo:: najpopularniejszy genom
         });
     }
 

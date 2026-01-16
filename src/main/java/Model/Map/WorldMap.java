@@ -9,6 +9,7 @@ import Model.Util.MapDirection;
 import Model.Util.Vector2d;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class WorldMap {
 
@@ -101,6 +102,12 @@ public class WorldMap {
         addAnimal(animal);
         mapChanged("Animal was moved from position " +oldPos+ "to position " + animal.getPosition());
 
+    }
+
+    public Set<Vector2d> getAllAnimalPositions() {
+        return getAllAnimals().stream()
+                .map(Animal::getPosition)
+                .collect(Collectors.toSet());
     }
 
     // Rośliny

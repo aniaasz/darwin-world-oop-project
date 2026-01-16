@@ -11,15 +11,12 @@ import Model.Util.Vector2d;
 import Presenter.SimulationPresenter;
 import javafx.application.Platform;
 
-import java.io.FileDescriptor;
-import java.io.FileOutputStream;
-import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.function.Consumer;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import java.util.Set;
+
+import static Model.Genes.Genome.crossGenes;
 
 public class Simulation implements Runnable{
 
@@ -35,11 +32,12 @@ public class Simulation implements Runnable{
     private final int reproduceEnergy; // energia rodziców zużywana by stworzyć potomka,
     private final int minMutationNum; // minimalna liczba mutacji u potomków (może być równa 0),
     private final int maxMutationNum; // maksymalna liczba mutacji u potomków (może być równa 0),
-    private final int genomeLenth; // długość genomu zwierzaków
+    private final int genomeLength; // długość genomu zwierzaków
     private final int parasiteNum; // startowa liczba pasożytów
     private final int parasiteEnergyGain; // energia tracona przez żywiciela na jednego pasożyta (czyli energia którą pasożyt zyskuje od żywiciela)
     private final int parasiteEnergyLoss; // energia tracona przez pasożyta, który stracił żywiciela
     private boolean running = false;
+    private boolean paused = false;
     private WorldMap map;
     private List<Animal> animals;
     private int day=0;
@@ -63,13 +61,27 @@ public class Simulation implements Runnable{
         this.reproduceEnergy = reproduceEnergy;
         this.minMutationNum = minMutationNum;
         this.maxMutationNum = maxMutationNum;
-        this.genomeLenth = genomeLength;
+        this.genomeLength = genomeLength;
         this.parasiteNum = parasiteNum;
         this.parasiteEnergyGain = parasiteEnergyGain;
         this.parasiteEnergyLoss = parasiteEnergyLoss;
 
         this.map=new WorldMap(mapWidth, mapHeight);
         animals=new ArrayList<>();
+
+        initializeMap();
+
+        System.out.println("Łącznie zwierząt: " + animals.size());
+    }
+    public void togglePause() {
+        this.paused = !this.paused;
+    }
+
+    public boolean isPaused() {
+        return paused;
+    }
+
+    private void initializeMap(){
         RandomPositionGenerator randomPositions= new RandomPositionGenerator(mapWidth,mapHeight,animalNum);
         for(Vector2d position: randomPositions){
             try {
@@ -100,9 +112,8 @@ public class Simulation implements Runnable{
         for(int i = 0; i < grassNum; i++) {
             map.addRandomPlant();
         }
-
-        System.out.println("Łącznie zwierząt: " + animals.size());
     }
+
 
     public void setPresenter(SimulationPresenter presenter) {
         this.presenter = presenter;
@@ -138,8 +149,10 @@ public class Simulation implements Runnable{
         day=0;
         running=true;
         while(running && shouldContinue()){
-            runOneDay();
-            day++;
+            if (!isPaused()) {
+                runOneDay();
+                day++;
+            }
 
 
             try{
@@ -171,6 +184,7 @@ public class Simulation implements Runnable{
             // 2. Skręt i przemieszczenie każdego zwierzaka.
 
             for (Animal animal : animals) {
+                animal.increaseAge();
                 map.moveAnimal(animal);
             }
 
@@ -186,7 +200,7 @@ public class Simulation implements Runnable{
 
             // 4. Rozmnażanie się najedzonych zwierzaków znajdujących się na tym samym polu.
 
-            // todo:: rozmnażanie
+            reproduce();
 
             // 5. Wzrastanie nowych roślin na wybranych polach mapy.
             for (int i = 0; i < grassGrowthPerDay; i++) {
@@ -197,7 +211,7 @@ public class Simulation implements Runnable{
         }
 
         if (presenter != null) {
-            presenter.updateStatistics(this);
+            Platform.runLater(() -> presenter.updateStatistics(this));
         }
 
 
@@ -221,19 +235,93 @@ public class Simulation implements Runnable{
             Vector2d pos = animal.getPosition();
             Plant plant = map.getPlantAt(pos);
             if (plant != null){
-//                List<Animal> animalsAtPos = map.getAnimalsAt(pos);
-//                Animal strongestAnimal = animalsAtPos.stream()
-//                        .max(Comparator.comparingInt(Animal::getEnergy))
-//                        .orElse(null);
-//
-//                if (strongestAnimal == animal){
-//                    animal.addEnergy(grassEnergy);
-//                    map.removePlant(plant);
-//                }
-                animal.addEnergy(grassEnergy);
-                map.removePlant(plant);
+
+                List<Animal> animalsAtPos = map.getAnimalsAt(pos);
+                Animal strongestAnimal = animalsAtPos.stream()
+                        .max(Comparator.comparingInt(Animal::getEnergy))
+                        .orElse(null);
+
+                if (strongestAnimal == animal){
+                    animal.addEnergy(grassEnergy);
+                    map.removePlant(plant);
+                }
+
+//                animal.addEnergy(grassEnergy);
+//                map.removePlant(plant);
             }
         }
     }
 
+    private void reproduce(){
+
+        Set<Vector2d> positions = map.getAllAnimalPositions();
+        List<Animal> newAnimals = new ArrayList<>();
+
+        for (Vector2d position: positions){
+            List<Animal> animalsAtPos = map.getAnimalsAt(position);
+            // todo:: co jak więcej niż 2 na tym samym polu z tą samą energią
+            List<Animal> twoStrongestAnimals = animalsAtPos.stream()
+                    .filter(a -> Animal.canReproduce(a.getEnergy(), minimalEnergyToReproduce))
+                    .sorted(Comparator.comparingInt(Animal::getEnergy).reversed())
+                    .limit(2)
+                    .toList();
+
+            if(twoStrongestAnimals.size() == 2){
+                Animal a1 = (Animal) twoStrongestAnimals.get(0);
+                Animal a2 = (Animal) twoStrongestAnimals.get(1);
+                a1.increaseOffspringNumber();
+                a2.increaseOffspringNumber();
+                Genome strongGenes = a1.getGenome();
+                Genome weakGenes = a2.getGenome();
+                Genome genes = Genome.crossGenes(
+                        minMutationNum,maxMutationNum,
+                        genomeLength,
+                        strongGenes, a1.getEnergy(),
+                        weakGenes,a2.getEnergy()
+                );
+                twoStrongestAnimals.forEach(a -> a.reduceEnergy(reproduceEnergy));
+                Animal newAnimal = new GoodAnimal(position,genes,2*reproduceEnergy);
+                newAnimals.add(newAnimal);
+                map.addAnimal(newAnimal);
+                System.out.println("  Stworzono dziecko: " + newAnimal.getPosition() +
+                        ": energia: " + newAnimal.getEnergy());
+            }
+        }
+        animals.addAll(newAnimals);
+
+    }
+
+    public int averageEnergy() {
+        if (animals.isEmpty()) return 0;
+        int animalsCnt = animals.size();
+        int sumEnergy = 0;
+        for (Animal animal: animals){
+            sumEnergy += animal.getEnergy();
+        }
+        return sumEnergy / animalsCnt;
+    }
+
+    public int averageLifespan() {
+        if (animals.isEmpty()) return 0;
+        int animalsCnt = animals.size();
+        int sumLifespan = 0;
+        for (Animal animal: animals){
+            sumLifespan += animal.getAge();
+        }
+        return sumLifespan / animalsCnt;
+    }
+
+    public int averageChildCount() {
+        if (animals.isEmpty()) return 0;
+        int animalsCnt = animals.size();
+        int sumOffspring = 0;
+        for (Animal animal: animals){
+            sumOffspring += animal.getOffspringNumber();
+        }
+        return sumOffspring / animalsCnt;
+    }
+
+    public void stop() {
+        this.running = false;
+    }
 }

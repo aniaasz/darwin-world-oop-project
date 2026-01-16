@@ -11,6 +11,8 @@
             <Label text="Sterowanie" />
 <!--            <Button onAction="#onSimulationStartClicked" text="Start simulation Basic Mode" />-->
 <!--            <Button onAction="#onParasiteSimulationStartClicked" text="Start simulation Parasite Mode" />-->
+            <Button fx:id="pauseButton" text="Zastopuj" onAction="#onPauseClicked" />
+            <Button fx:id="stopButton" text="Zakończ" onAction="#onStopClicked" />
 
 
             <VBox>
@@ -19,42 +21,42 @@
                             <Font size="24"/>
                         </font>
                     </Label>
-                    <ComboBox fx:id="speedBox">
+<!--                    <ComboBox fx:id="speedBox">-->
 
-                    </ComboBox>
+<!--                    </ComboBox>-->
                     <Label text="Map height"/>
-                    <TextField fx:id="mapHeightField" text="0"/>
+                    <TextField fx:id="mapHeightField" text="10"/>
                     <Label text="Map width"/>
-                    <TextField fx:id="mapWidthField" text="0"/>
+                    <TextField fx:id="mapWidthField" text="10"/>
                     <Label text="Number of animals"/>
-                    <TextField fx:id="animalNumField" text="0"/>
+                    <TextField fx:id="animalNumField" text="5"/>
 
                     <Label text="Animal energy loss per day"/>
-                    <TextField fx:id="animalEnergyLossField" text="0"/>
+                    <TextField fx:id="animalEnergyLossField" text="2"/>
                     <Label text="Animal start energy"/>
-                    <TextField fx:id="animalStartEnergyField" text="0"/>
+                    <TextField fx:id="animalStartEnergyField" text="20"/>
                     <Label text="Animal minimal energy to reproduce"/>
-                    <TextField fx:id="animalMinEnergyToReproduceField" text="0"/>
+                    <TextField fx:id="animalMinEnergyToReproduceField" text="10"/>
                     <Label text="Energy used to reproduce"/>
-                    <TextField fx:id="animalEnergyToReproduce" text="0"/>
+                    <TextField fx:id="animalEnergyToReproduce" text="5"/>
                     <Label text="Grass number"/>
-                    <TextField fx:id="grassNumField" text="0"/>
+                    <TextField fx:id="grassNumField" text="10"/>
                     <Label text="Grass energy"/>
-                    <TextField fx:id="grassEnergyField" text="0"/>
+                    <TextField fx:id="grassEnergyField" text="5"/>
                     <Label text="Grass growth per day"/>
-                    <TextField fx:id="grassGrowthField" text="0"/>
+                    <TextField fx:id="grassGrowthField" text="3"/>
                     <Label text="Genome length"/>
-                    <TextField fx:id="genomeLengthField" text="0"/>
+                    <TextField fx:id="genomeLengthField" text="15"/>
                 <Label text="Min mutation number"/>
-                <TextField fx:id="minMutationNumField" text="0"/>
+                <TextField fx:id="minMutationNumField" text="5"/>
                 <Label text="Max mutation number"/>
-                <TextField fx:id="maxMutationNumField" text="0"/>
+                <TextField fx:id="maxMutationNumField" text="10"/>
                 <Label text="Parasite number"/>
-                <TextField fx:id="parasiteNumberField" text="0"/>
+                <TextField fx:id="parasiteNumberField" text="3"/>
                 <Label text="Parasite energy loss "/>
-                <TextField fx:id="parasiteEnergyLossField" text="0"/>
+                <TextField fx:id="parasiteEnergyLossField" text="5"/>
                 <Label text="Parasite energy gain"/>
-                <TextField fx:id="parasiteEnergyGainField" text="0"/>
+                <TextField fx:id="parasiteEnergyGainField" text="5"/>
 
                 <Button onAction="#onSimulationStartClicked" text="Start simulation Basic Mode" />
                 <Button onAction="#onParasiteSimulationStartClicked" text="Start simulation Parasite Mode" />

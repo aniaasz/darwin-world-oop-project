@@ -25,6 +25,24 @@ public abstract class Animal implements WorldElement{
         return energy;
     }
 
+    public Genome getGenome() {
+        return genome;
+    }
+    public int getAge() {
+        return age;
+    }
+
+    public int getOffspringNumber() {
+        return offspringNumber;
+    }
+
+    public void increaseAge(){
+        ++this.age;
+    }
+    public void increaseOffspringNumber(){
+        ++this.offspringNumber;
+    }
+
     @Override
     public Vector2d getPosition() {return position;}
     public MapDirection getMapDirection() {return mapDirection;}
@@ -62,7 +80,7 @@ public abstract class Animal implements WorldElement{
         plant.getEaten();
     }
     ///  ????
-    public Boolean canReproduce(int minimalEnergyToReproduce){
+    public static Boolean canReproduce(int energy, int minimalEnergyToReproduce){
         return energy >= minimalEnergyToReproduce;
     }
 
