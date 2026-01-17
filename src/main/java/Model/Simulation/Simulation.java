@@ -11,12 +11,7 @@ import Model.Util.Vector2d;
 import Presenter.SimulationPresenter;
 import javafx.application.Platform;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Set;
-
-import static Model.Genes.Genome.crossGenes;
+import java.util.*;
 
 public class Simulation implements Runnable{
 
@@ -164,15 +159,6 @@ public class Simulation implements Runnable{
             }
         }
 
-//        if (presenter != null) {
-//            Platform.runLater(() -> {
-//                if (animals.isEmpty()) {
-//                    presenter.log("KONIEC SYMULACJI: Wszystkie zwierzęta wyginęły!");
-//                } else {
-//                    presenter.log("KONIEC SYMULACJI");
-//                }
-//            });
-//        }
 
     }
     private void runOneDay(){
@@ -231,44 +217,51 @@ public class Simulation implements Runnable{
     }
 
     private void eatPlants(){
-        for (Animal animal: animals){
-            Vector2d pos = animal.getPosition();
-            Plant plant = map.getPlantAt(pos);
-            if (plant != null){
+        Random random = new Random();
+        List<Plant> plantsToRemove = new ArrayList<>();
+        for (Plant plant: map.getAllPlants()){
+            List<Animal> animalsAtPos = map.getAnimalsAt(plant.getPosition());
+            if (animalsAtPos != null){
 
-                List<Animal> animalsAtPos = map.getAnimalsAt(pos);
                 Animal strongestAnimal = animalsAtPos.stream()
-                        .max(Comparator.comparingInt(Animal::getEnergy))
-                        .orElse(null);
+                        .sorted(Comparator.comparingInt(Animal::getEnergy).reversed() // najwięcej energii
+                                .thenComparing(Animal::getAge).reversed() // najstarsze
+                                .thenComparing(Animal::getOffspringNumber).reversed() // najwięcej dzieci
+                                .thenComparing(a -> random.nextInt()) // losowe
+                        )
+                        .findAny().orElse(null);
 
-                if (strongestAnimal == animal){
-                    animal.addEnergy(grassEnergy);
-                    map.removePlant(plant);
+                if (strongestAnimal != null){
+                    strongestAnimal.addEnergy(grassEnergy);
+                    plantsToRemove.add(plant);
                 }
-
-//                animal.addEnergy(grassEnergy);
-//                map.removePlant(plant);
             }
+        }
+        for (Plant plant: plantsToRemove){
+            map.removePlant(plant);
         }
     }
 
     private void reproduce(){
-
+        Random random = new Random();
         Set<Vector2d> positions = map.getAllAnimalPositions();
         List<Animal> newAnimals = new ArrayList<>();
 
         for (Vector2d position: positions){
             List<Animal> animalsAtPos = map.getAnimalsAt(position);
-            // todo:: co jak więcej niż 2 na tym samym polu z tą samą energią
             List<Animal> twoStrongestAnimals = animalsAtPos.stream()
                     .filter(a -> Animal.canReproduce(a.getEnergy(), minimalEnergyToReproduce))
-                    .sorted(Comparator.comparingInt(Animal::getEnergy).reversed())
+                    .sorted(Comparator.comparingInt(Animal::getEnergy).reversed() // najwięcej energii
+                            .thenComparing(Animal::getAge).reversed() // najstarsze
+                            .thenComparing(Animal::getOffspringNumber).reversed() // najwięcej dzieci
+                            .thenComparing(a -> random.nextInt()) // losowe
+                    )
                     .limit(2)
                     .toList();
 
             if(twoStrongestAnimals.size() == 2){
-                Animal a1 = (Animal) twoStrongestAnimals.get(0);
-                Animal a2 = (Animal) twoStrongestAnimals.get(1);
+                Animal a1 = twoStrongestAnimals.get(0);
+                Animal a2 = twoStrongestAnimals.get(1);
                 a1.increaseOffspringNumber();
                 a2.increaseOffspringNumber();
                 Genome strongGenes = a1.getGenome();

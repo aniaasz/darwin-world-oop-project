@@ -159,7 +159,7 @@ public class WorldMap {
         plants.remove(plant.getPosition());
     }
 
-    private List<Plant> getAllPlants() {
+    public List<Plant> getAllPlants() {
         return new ArrayList<>(plants.values());
     }
 
