@@ -69,10 +69,10 @@
 
     </left>
     <center>
-        <VBox alignment="TOP_CENTER" prefHeight="342.0" prefWidth="850.0" styleClass="map">
+<!--        <VBox alignment="TOP_CENTER" prefHeight="342.0" prefWidth="850.0" styleClass="map">-->
             <Canvas fx:id="mapGrid" />
 
-        </VBox>
+<!--        </VBox>-->
     </center>
     <right>
         <VBox prefHeight="550.0" prefWidth="250.0">

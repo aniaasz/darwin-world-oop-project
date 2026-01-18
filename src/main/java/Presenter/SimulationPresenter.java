@@ -223,8 +223,27 @@ public class SimulationPresenter implements MapChangeListener {
                     }
                     else if (object instanceof GoodAnimal){
                         graphics.fillText("\uD83D\uDC38",CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2+y*CELL_HEIGHT);
+
+                        configureFont(graphics, 5, Color.GREENYELLOW);
+                        double energyRatio = (double) ((GoodAnimal) object).getEnergy() / 100; // todo:: ustalenie skalowania energii
+                        double barWidth = Math.min(1, energyRatio) * (CELL_WIDTH - 4); // aby nie wyszło poza komórkę
+
+                        graphics.fillRect(x * CELL_WIDTH + 2, (y + 1) * CELL_HEIGHT - 5, barWidth,5);
+
+                        configureFont(graphics, CELL_HEIGHT/2, Color.BLACK);
+                        graphics.setFont(Font.font("Segoe UI Emoji", CELL_HEIGHT * 0.7));
+
                     } else if (object instanceof Parasite) {
                         graphics.fillText("\uD83D\uDC1B",CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2+y*CELL_HEIGHT);
+
+                        configureFont(graphics, 5, Color.ORANGERED);
+                        double energyRatio = (double) ((Parasite) object).getEnergy() / 100; // todo:: ustalenie skalowania energii
+                        double barWidth = Math.min(1, energyRatio) * (CELL_WIDTH - 4); // aby nie wyszło poza komórkę
+
+                        graphics.fillRect(x * CELL_WIDTH + 2, (y + 1) * CELL_HEIGHT - 5, barWidth,5);
+
+                        configureFont(graphics, CELL_HEIGHT/2, Color.BLACK);
+                        graphics.setFont(Font.font("Segoe UI Emoji", CELL_HEIGHT * 0.7));
                     }
                 }
             }
@@ -332,8 +351,19 @@ public class SimulationPresenter implements MapChangeListener {
                     parasiteEnergyLoss);
         }
 
+        //todo:: sprawdzenie dla innych liczb
+        int mapSize = Math.max(mapHeight, mapWidth);
+        if (mapSize > 50){
+            CELL_HEIGHT = Math.max(800 / mapSize, 8);;
+        } else if (mapSize>10) {
+            CELL_HEIGHT = 600/mapSize;
+        }
+        else
+        {
+            CELL_HEIGHT = 40;
+        }
 
-        CELL_HEIGHT=500/Math.max(mapHeight, mapWidth);
+
         CELL_WIDTH=CELL_HEIGHT;
             return simulation;
     }
