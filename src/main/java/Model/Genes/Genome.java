@@ -1,5 +1,6 @@
 package Model.Genes;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
@@ -57,5 +58,10 @@ public class Genome {
         }
 
         return new Genome(childGenes);
+    }
+
+    @Override
+    public String toString() {
+        return Arrays.toString(genes);
     }
 }

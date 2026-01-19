@@ -11,6 +11,10 @@ import Model.Util.Vector2d;
 import Presenter.SimulationPresenter;
 import javafx.application.Platform;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.*;
 
 public class Simulation implements Runnable{
@@ -35,7 +39,7 @@ public class Simulation implements Runnable{
     private boolean paused = false;
     private WorldMap map;
     private List<Animal> animals;
-    private int day=0;
+    private int day=1;
 
     private SimulationPresenter presenter;
 
@@ -141,7 +145,7 @@ public class Simulation implements Runnable{
 
     @Override
     public void run() {
-        day=0;
+        day=1;
         running=true;
         while(running && shouldContinue()){
             if (!isPaused()) {
@@ -193,6 +197,7 @@ public class Simulation implements Runnable{
                 map.addRandomPlant();
             }
 
+            saveToCSV();
 
         }
 
@@ -317,4 +322,46 @@ public class Simulation implements Runnable{
     public void stop() {
         this.running = false;
     }
+
+    public String mostPopularGenome(){
+        if (animals.isEmpty()) return "";
+        Map<String, Integer> genomes = new HashMap<>();
+        for (Animal animal: animals){
+            String genomeString = animal.getGenome().toString();
+            genomes.put(genomeString, genomes.getOrDefault(genomeString, 0) + 1);
+        }
+
+        return genomes.keySet().stream().max(Comparator.comparingInt(genomes::get))
+                .orElse("");
+    }
+
+    private void saveToCSV(){
+
+        String fileName = "simulation_stats_" +this.hashCode()+ ".csv";
+        File file  = new File(fileName);
+        boolean exists = file.exists();
+
+        try(PrintWriter writer = new PrintWriter(new FileWriter(file, true))){
+
+            if (!exists) {
+                writer.println("Dzień,Zwierzęta,Rośliny,WolnePola,ŚredniaEnergia,ŚredniaDługośćŻycia,NajpopularniejszyGenotyp");
+            }
+
+            int day = getDay();
+            int animals = getAnimalCount();
+            int plants = getPlantCount();
+            int freeSpaces = getFreeSpaces();
+            int avgEnergy = averageEnergy();
+            int avgLifespan = averageLifespan();
+            String popularGenome = mostPopularGenome();
+
+            writer.printf("%d,%d,%d,%d,%d,%d,%s%n",
+                    day, animals, plants, freeSpaces, avgEnergy, avgLifespan, popularGenome);
+
+        }
+        catch (IOException e){
+            System.err.println(e.getMessage());
+        }
+    }
+
 }

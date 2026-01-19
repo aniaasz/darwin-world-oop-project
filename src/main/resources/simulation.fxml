@@ -85,7 +85,7 @@
             <Label fx:id="avgLifespanLabel" text="Średnia długość życia: 0" />
             <Label fx:id="avgChildrenLabel" text="Średnia liczba dzieci: 0" />
 
-            <Label text="Najpopularniejsze genotypy:" />
+            <Label text="Najpopularniejszy genotyp:" />
             <TextArea fx:id="genotypesArea" editable="false" prefHeight="100" wrapText="true" />
 
         </VBox>

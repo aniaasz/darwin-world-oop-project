@@ -107,6 +107,8 @@ public class SimulationPresenter implements MapChangeListener {
     public Label avgChildrenLabel;
     @FXML
     private Button pauseButton;
+    @FXML
+    public TextArea genotypesArea;
 
 
     @FXML
@@ -138,6 +140,7 @@ public class SimulationPresenter implements MapChangeListener {
                 avgEnergyLabel.setText("Średnia energia: 0");
                 avgLifespanLabel.setText("Średnia długość życia: 0");
                 avgChildrenLabel.setText("Średnia liczba dzieci: 0");
+                genotypesArea.setText("");
             });
         }
     }
@@ -291,7 +294,7 @@ public class SimulationPresenter implements MapChangeListener {
             avgEnergyLabel.setText("Średnia energia: " + simulation.averageEnergy());
             avgLifespanLabel.setText("Średnia długość życia: " + simulation.averageLifespan());
             avgChildrenLabel.setText("Średnia liczba dzieci: " + simulation.averageChildCount());
-            // todo:: najpopularniejszy genom
+            genotypesArea.setText( simulation.mostPopularGenome());
         });
     }
 
