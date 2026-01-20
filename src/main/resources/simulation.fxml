@@ -8,7 +8,7 @@
 
 <BorderPane minHeight="550.0" minWidth="850.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Presenter.SimulationPresenter">
     <left>
-        <VBox prefHeight="550.0" prefWidth="150.0">
+        <VBox prefHeight="550.0">
             <Label text="Sterowanie" />
 <!--            <Button onAction="#onSimulationStartClicked" text="Start simulation Basic Mode" />-->
 <!--            <Button onAction="#onParasiteSimulationStartClicked" text="Start simulation Parasite Mode" />-->
@@ -22,42 +22,39 @@
                             <Font size="24" />
                         </font>
                     </Label>
-<!--                    <ComboBox fx:id="speedBox">-->
 
-<!--                    </ComboBox>-->
-                    <Label text="Map height" />
+                    <Label text="Długość mapy" />
                     <TextField fx:id="mapHeightField" text="10" />
-                    <Label text="Map width" />
+                    <Label text="Szerokość mapy" />
                     <TextField fx:id="mapWidthField" text="10" />
-                    <Label text="Number of animals" />
+                    <Label text="Początkowa liczba zwierząt" />
                     <TextField fx:id="animalNumField" text="5" />
-
-                    <Label text="Animal energy loss per day" />
+                <Label text="Energia początkowa" />
+                <TextField fx:id="animalStartEnergyField" text="20" />
+                    <Label text="Dzienna strata energii" />
                     <TextField fx:id="animalEnergyLossField" text="2" />
-                    <Label text="Animal start energy" />
-                    <TextField fx:id="animalStartEnergyField" text="20" />
-                    <Label text="Animal minimal energy to reproduce" />
+                    <Label text="Minimalna energia do rozmnażania" />
                     <TextField fx:id="animalMinEnergyToReproduceField" text="10" />
-                    <Label text="Energy used to reproduce" />
+                    <Label text="Energia zużywana na rozmnażanie" />
                     <TextField fx:id="animalEnergyToReproduce" text="5" />
-                    <Label text="Grass number" />
+                    <Label text="Początkowa liczba roślin" />
                     <TextField fx:id="grassNumField" text="10" />
-                    <Label text="Grass energy" />
+                    <Label text="Energia dostarczana przez roślinę" />
                     <TextField fx:id="grassEnergyField" text="5" />
-                    <Label text="Grass growth per day" />
+                    <Label text="Dzienna liczba nowych roślin" />
                     <TextField fx:id="grassGrowthField" text="3" />
-                    <Label text="Genome length" />
+                    <Label text="Długość genomu" />
                     <TextField fx:id="genomeLengthField" text="15" />
-                <Label text="Min mutation number" />
+                <Label text="Minimalna liczba mutacji" />
                 <TextField fx:id="minMutationNumField" text="5" />
-                <Label text="Max mutation number" />
+                <Label text="Maksymalna liczba mutacji" />
                 <TextField fx:id="maxMutationNumField" text="10" />
-                <Label text="Parasite number" />
+                <Label text="Początkowa liczba pasożytów" />
                 <TextField fx:id="parasiteNumberField" text="3" />
-                <Label text="Parasite energy loss " />
-                <TextField fx:id="parasiteEnergyLossField" text="5" />
-                <Label text="Parasite energy gain" />
+                <Label text="Energia tracona przez żywiciela" />
                 <TextField fx:id="parasiteEnergyGainField" text="5" />
+                <Label text="Strata energii po śmierci żywiciela" />
+                <TextField fx:id="parasiteEnergyLossField" text="5" />
 
                 <Button onAction="#onSimulationStartClicked" text="Start simulation Basic Mode" />
                 <Button onAction="#onParasiteSimulationStartClicked" text="Start simulation Parasite Mode" />

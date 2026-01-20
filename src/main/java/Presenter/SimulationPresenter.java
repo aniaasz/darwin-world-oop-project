@@ -247,8 +247,12 @@ public class SimulationPresenter implements MapChangeListener {
                         graphics.fillText("\uD83E\uDEB7",CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2+y*CELL_HEIGHT);
                     }
                     else if (object instanceof GoodAnimal){
-                        graphics.fillText("\uD83D\uDC38",CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2+y*CELL_HEIGHT);
+                        if(((GoodAnimal) object).getAge()<=5){
+                            graphics.fillText("\uD83D\uDC22", CELL_WIDTH / 2 + x * CELL_WIDTH, CELL_HEIGHT / 2 + y * CELL_HEIGHT);
 
+                        }else {
+                            graphics.fillText("\uD83D\uDC38", CELL_WIDTH / 2 + x * CELL_WIDTH, CELL_HEIGHT / 2 + y * CELL_HEIGHT);
+                        }
                         configureFont(graphics, 5, Color.GREENYELLOW);
                         double energyRatio = (double) ((GoodAnimal) object).getEnergy() / 100; // todo:: ustalenie skalowania energii
                         double barWidth = Math.min(1, energyRatio) * (CELL_WIDTH - 4); // aby nie wyszło poza komórkę

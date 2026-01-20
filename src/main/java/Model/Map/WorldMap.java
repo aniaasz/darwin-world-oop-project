@@ -1,8 +1,6 @@
 package Model.Map;
 
-import Model.Elements.Animal;
-import Model.Elements.Plant;
-import Model.Elements.WorldElement;
+import Model.Elements.*;
 import Model.Util.Boundary;
 import Model.Util.DirectedPosition;
 import Model.Util.MapDirection;
@@ -95,13 +93,55 @@ public class WorldMap {
         return allAnimals;
     }
 
+//    public void moveAnimal(Animal animal){
+//        if (animal instanceof Parasite){
+//            parasiteMove((Parasite) animal);
+//            return;
+//        }
+//        move(animal);
+//    }
+
     public void moveAnimal(Animal animal){
         Vector2d oldPos = animal.getPosition();
         removeAnimal(animal);
         animal.move(this);
         addAnimal(animal);
         mapChanged("Animal was moved from position " +oldPos+ "to position " + animal.getPosition());
+    }
+    
+    public void parasiteMove(Parasite parasite){
+        GoodAnimal host=parasite.getHost();
+        if(host==null){ // jesli nie ma hosta
+            moveAnimal(parasite); // ruch wg genotypu
+            return;
+        }
+        parasite.checkIfShouldPanic();
+        if(parasite.isInPanic()){
+            moveAnimal(parasite); // ruch wg genotypu
+            parasite.loseEnergyFromPanic();
+            return;
 
+        }
+        // sledzi hosta
+        Vector2d hostPosition = host.getPosition();
+        for (MapDirection dir:MapDirection.values()){
+            Vector2d newPos = hostPosition.add(dir.toUnitVector());
+            if (!isOccupiedByAnimal(newPos)){
+               forceMove(parasite, newPos);
+               return;
+            }
+        }
+        //jesli nie ma wolnych miejsc idzie na zajete (losujemy jakies miejsce w sasiedztwie hosta)
+        MapDirection randomDir=MapDirection.getRandomDirection();
+        Vector2d newPos = hostPosition.add(randomDir.toUnitVector());
+        forceMove(parasite, newPos);
+    }
+    
+    private void forceMove(Animal animal,Vector2d targetPos){
+        DirectedPosition resolved=resolvePosition(targetPos,animal.getMapDirection());
+        removeAnimal(animal);
+        animal.setPosition(resolved.position());
+        addAnimal(animal);
     }
 
     public Set<Vector2d> getAllAnimalPositions() {
@@ -179,6 +219,10 @@ public class WorldMap {
             observer.mapChanged(this, message);
         }
     }
+    public boolean isOccupiedByAnimal(Vector2d position){
+        return animals.containsKey(position);
+    }
+
 
 
 

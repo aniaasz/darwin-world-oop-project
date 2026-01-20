@@ -79,9 +79,11 @@ public abstract class Animal implements WorldElement{
         addEnergy(plant.getEnergy());
         plant.getEaten();
     }
-    ///  ????
     public static Boolean canReproduce(int energy, int minimalEnergyToReproduce){
         return energy >= minimalEnergyToReproduce;
+    }
+    public void setPosition(Vector2d newPos) {
+        position = newPos;
     }
 
 

@@ -6,6 +6,7 @@ import Model.Elements.Parasite;
 import Model.Elements.Plant;
 import Model.Genes.Genome;
 import Model.Map.WorldMap;
+import Model.Util.MapDirection;
 import Model.Util.RandomPositionGenerator;
 import Model.Util.Vector2d;
 import Presenter.SimulationPresenter;
@@ -102,7 +103,7 @@ public class Simulation implements Runnable{
             randomPositions= new RandomPositionGenerator(mapWidth,mapHeight,parasiteNum);
             for(Vector2d position: randomPositions){
                 try {
-                    Parasite animal = new Parasite(position, new Genome(genomeLength),animalEnergy);
+                    Parasite animal = new Parasite(position, new Genome(genomeLength),animalEnergy,parasiteEnergyLoss,parasiteEnergyGain);
                     map.addAnimal(animal);
                     animals.add(animal);
                     System.out.println("Stworzono pasożyta na pozycji: " + position + " z energią: " + animalEnergy);
@@ -170,7 +171,7 @@ public class Simulation implements Runnable{
 
 
     }
-    private void runOneDay(){
+    public void runOneDay(){
         synchronized (animals){
             // 1. Obniżenie energii i usunięcie martwych zwierzaków z mapy.
 
@@ -178,9 +179,37 @@ public class Simulation implements Runnable{
 
             // 2. Skręt i przemieszczenie każdego zwierzaka.
 
+                // 2.1 Przypisanie hosta do pasożyta
+            for (Animal animal : animals) {
+                if(animal instanceof Parasite parasite && parasite.getHost()==null){
+                    List<Animal> animalsAtPos=map.getAnimalsAt(parasite.getPosition());
+                    for(Animal possibleHost: animalsAtPos){
+                        if(possibleHost instanceof GoodAnimal host && host.isAlive()){
+                            parasite.addHost(host);
+                            break;
+                        }
+                    }
+                }
+            }
+                //2.2 ruch
             for (Animal animal : animals) {
                 animal.increaseAge();
-                map.moveAnimal(animal);
+                if (animal instanceof Parasite parasite) {
+                    map.parasiteMove(parasite);
+                } else {
+                    map.moveAnimal(animal);
+                }
+            }
+                //2.3 zabieranie energii przez pasozyty
+            for(Animal animal : animals){
+                if (animal instanceof Parasite parasite) {
+                    GoodAnimal host=parasite.getHost();
+                    if(host!=null && host.isAlive()){ // ma hosta
+                        int gained=Math.min(host.getEnergy(),parasite.getEnergyTaken());
+                        parasite.addEnergy(gained);
+                        host.reduceEnergy(gained);
+                    }
+                }
             }
 
             // 3. Konsumpcja roślin, na których pola weszły zwierzaki.
@@ -226,22 +255,23 @@ public class Simulation implements Runnable{
         animals.removeAll(animalsToRemove);
     }
 
+
     private void eatPlants(){
         Random random = new Random();
         List<Plant> plantsToRemove = new ArrayList<>();
         for (Plant plant: map.getAllPlants()){
             List<Animal> animalsAtPos = map.getAnimalsAt(plant.getPosition());
             if (animalsAtPos != null){
+                List<GoodAnimal> goodAnimals=animalsAtPos.stream().filter(a->a instanceof GoodAnimal).map(a->(GoodAnimal) a).toList();
+                if(!goodAnimals.isEmpty()) {
+                    GoodAnimal strongestAnimal = goodAnimals.stream()
+                            .sorted(Comparator.comparingInt(Animal::getEnergy).reversed() // najwięcej energii
+                                    .thenComparing(Animal::getAge).reversed() // najstarsze
+                                    .thenComparing(Animal::getOffspringNumber).reversed() // najwięcej dzieci
+                                    .thenComparing(a -> random.nextInt()) // losowe
+                            )
+                            .findAny().orElse(null);
 
-                Animal strongestAnimal = animalsAtPos.stream()
-                        .sorted(Comparator.comparingInt(Animal::getEnergy).reversed() // najwięcej energii
-                                .thenComparing(Animal::getAge).reversed() // najstarsze
-                                .thenComparing(Animal::getOffspringNumber).reversed() // najwięcej dzieci
-                                .thenComparing(a -> random.nextInt()) // losowe
-                        )
-                        .findAny().orElse(null);
-
-                if (strongestAnimal != null){
                     strongestAnimal.addEnergy(grassEnergy);
                     plantsToRemove.add(plant);
                 }
@@ -252,6 +282,7 @@ public class Simulation implements Runnable{
         }
     }
 
+    //todo: poprawic reproduce zeby sie nie duplikowalo bez sensu
     private void reproduce(){
         Random random = new Random();
         Set<Vector2d> positions = map.getAllAnimalPositions();
@@ -259,8 +290,13 @@ public class Simulation implements Runnable{
 
         for (Vector2d position: positions){
             List<Animal> animalsAtPos = map.getAnimalsAt(position);
-            List<Animal> twoStrongestAnimals = animalsAtPos.stream()
-                    .filter(a -> Animal.canReproduce(a.getEnergy(), minimalEnergyToReproduce))
+
+            // Rozmnazanie zwyklych zwierzat
+            List<GoodAnimal> goodAnimals=animalsAtPos.stream().filter(a->a instanceof GoodAnimal).map(a->(GoodAnimal) a)
+                    .filter(a->Animal.canReproduce(a.getEnergy(),minimalEnergyToReproduce)).toList();
+
+            List<GoodAnimal> twoStrongestAnimals = goodAnimals.stream()
+//                    .filter(a -> Animal.canReproduce(a.getEnergy(), minimalEnergyToReproduce))
                     .sorted(Comparator.comparingInt(Animal::getEnergy).reversed() // najwięcej energii
                             .thenComparing(Animal::getAge).reversed() // najstarsze
                             .thenComparing(Animal::getOffspringNumber).reversed() // najwięcej dzieci
@@ -270,8 +306,8 @@ public class Simulation implements Runnable{
                     .toList();
 
             if(twoStrongestAnimals.size() == 2){
-                Animal a1 = twoStrongestAnimals.get(0);
-                Animal a2 = twoStrongestAnimals.get(1);
+                GoodAnimal a1 = twoStrongestAnimals.get(0);
+                GoodAnimal a2 = twoStrongestAnimals.get(1);
                 a1.increaseOffspringNumber();
                 a2.increaseOffspringNumber();
                 Genome strongGenes = a1.getGenome();
@@ -283,15 +319,49 @@ public class Simulation implements Runnable{
                         weakGenes,a2.getEnergy()
                 );
                 twoStrongestAnimals.forEach(a -> a.reduceEnergy(reproduceEnergy));
-                Animal newAnimal = new GoodAnimal(position,genes,2*reproduceEnergy);
+                GoodAnimal newAnimal = new GoodAnimal(position,genes,2*reproduceEnergy);
                 newAnimals.add(newAnimal);
                 map.addAnimal(newAnimal);
                 System.out.println("  Stworzono dziecko: " + newAnimal.getPosition() +
                         ": energia: " + newAnimal.getEnergy());
             }
+
+            // Rozmnazanie pasozytow
+            List<Parasite> parasites=animalsAtPos.stream().filter(a->a instanceof Parasite).map(a->(Parasite) a)
+                    .filter(a->Animal.canReproduce(a.getEnergy(),minimalEnergyToReproduce)).toList();
+
+            List<Parasite> twoStrongestParasites = parasites.stream()
+//                    .filter(a -> Animal.canReproduce(a.getEnergy(), minimalEnergyToReproduce))
+                    .sorted(Comparator.comparingInt(Animal::getEnergy).reversed() // najwięcej energii
+                            .thenComparing(Animal::getAge).reversed() // najstarsze
+                            .thenComparing(Animal::getOffspringNumber).reversed() // najwięcej dzieci
+                            .thenComparing(a -> random.nextInt()) // losowe
+                    )
+                    .limit(2)
+                    .toList();
+
+            if(twoStrongestParasites.size() == 2){
+                Parasite a1 = twoStrongestParasites.get(0);
+                Parasite a2 = twoStrongestParasites.get(1);
+                a1.increaseOffspringNumber();
+                a2.increaseOffspringNumber();
+                Genome strongGenes = a1.getGenome();
+                Genome weakGenes = a2.getGenome();
+                Genome genes = Genome.crossGenes(
+                        minMutationNum,maxMutationNum,
+                        genomeLength,
+                        strongGenes, a1.getEnergy(),
+                        weakGenes,a2.getEnergy()
+                );
+                twoStrongestParasites.forEach(a -> a.reduceEnergy(reproduceEnergy));
+                Parasite newParasite = new Parasite(position,genes,2*reproduceEnergy,parasiteEnergyLoss,parasiteEnergyGain);
+                newAnimals.add(newParasite);
+                map.addAnimal(newParasite);
+                System.out.println("  Stworzono dziecko pasożytnicze: " + newParasite.getPosition() +
+                        ": energia: " + newParasite.getEnergy());
+            }
         }
         animals.addAll(newAnimals);
-
     }
 
     public int averageEnergy() {
@@ -329,7 +399,7 @@ public class Simulation implements Runnable{
     }
 
     public String mostPopularGenome(){
-        if (animals.isEmpty()) return "";
+        if (animals==null || animals.isEmpty()) return "BRAK";
         Map<String, Integer> genomes = new HashMap<>();
         for (Animal animal: animals){
             String genomeString = animal.getGenome().toString();
@@ -367,6 +437,10 @@ public class Simulation implements Runnable{
         catch (IOException e){
             System.err.println(e.getMessage());
         }
+    }
+
+    public List<Animal> getAnimalsList(){
+        return List.copyOf(animals);
     }
 
 }
