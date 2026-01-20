@@ -1,62 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.canvas.*?>
+<?import javafx.scene.chart.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
-<?import javafx.scene.text.Font?>
 <BorderPane minHeight="550.0" minWidth="850.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Presenter.SimulationPresenter">
     <left>
         <VBox prefHeight="550.0" prefWidth="150.0">
             <Label text="Sterowanie" />
 <!--            <Button onAction="#onSimulationStartClicked" text="Start simulation Basic Mode" />-->
 <!--            <Button onAction="#onParasiteSimulationStartClicked" text="Start simulation Parasite Mode" />-->
-            <Button fx:id="pauseButton" text="Zastopuj" onAction="#onPauseClicked" />
-            <Button fx:id="stopButton" text="Zakończ" onAction="#onStopClicked" />
+            <Button fx:id="pauseButton" onAction="#onPauseClicked" text="Zastopuj" />
+            <Button fx:id="stopButton" onAction="#onStopClicked" text="Zakończ" />
 
 
             <VBox>
                     <Label text="Konfiguracja">
                         <font>
-                            <Font size="24"/>
+                            <Font size="24" />
                         </font>
                     </Label>
 <!--                    <ComboBox fx:id="speedBox">-->
 
 <!--                    </ComboBox>-->
-                    <Label text="Map height"/>
-                    <TextField fx:id="mapHeightField" text="10"/>
-                    <Label text="Map width"/>
-                    <TextField fx:id="mapWidthField" text="10"/>
-                    <Label text="Number of animals"/>
-                    <TextField fx:id="animalNumField" text="5"/>
+                    <Label text="Map height" />
+                    <TextField fx:id="mapHeightField" text="10" />
+                    <Label text="Map width" />
+                    <TextField fx:id="mapWidthField" text="10" />
+                    <Label text="Number of animals" />
+                    <TextField fx:id="animalNumField" text="5" />
 
-                    <Label text="Animal energy loss per day"/>
-                    <TextField fx:id="animalEnergyLossField" text="2"/>
-                    <Label text="Animal start energy"/>
-                    <TextField fx:id="animalStartEnergyField" text="20"/>
-                    <Label text="Animal minimal energy to reproduce"/>
-                    <TextField fx:id="animalMinEnergyToReproduceField" text="10"/>
-                    <Label text="Energy used to reproduce"/>
-                    <TextField fx:id="animalEnergyToReproduce" text="5"/>
-                    <Label text="Grass number"/>
-                    <TextField fx:id="grassNumField" text="10"/>
-                    <Label text="Grass energy"/>
-                    <TextField fx:id="grassEnergyField" text="5"/>
-                    <Label text="Grass growth per day"/>
-                    <TextField fx:id="grassGrowthField" text="3"/>
-                    <Label text="Genome length"/>
-                    <TextField fx:id="genomeLengthField" text="15"/>
-                <Label text="Min mutation number"/>
-                <TextField fx:id="minMutationNumField" text="5"/>
-                <Label text="Max mutation number"/>
-                <TextField fx:id="maxMutationNumField" text="10"/>
-                <Label text="Parasite number"/>
-                <TextField fx:id="parasiteNumberField" text="3"/>
-                <Label text="Parasite energy loss "/>
-                <TextField fx:id="parasiteEnergyLossField" text="5"/>
-                <Label text="Parasite energy gain"/>
-                <TextField fx:id="parasiteEnergyGainField" text="5"/>
+                    <Label text="Animal energy loss per day" />
+                    <TextField fx:id="animalEnergyLossField" text="2" />
+                    <Label text="Animal start energy" />
+                    <TextField fx:id="animalStartEnergyField" text="20" />
+                    <Label text="Animal minimal energy to reproduce" />
+                    <TextField fx:id="animalMinEnergyToReproduceField" text="10" />
+                    <Label text="Energy used to reproduce" />
+                    <TextField fx:id="animalEnergyToReproduce" text="5" />
+                    <Label text="Grass number" />
+                    <TextField fx:id="grassNumField" text="10" />
+                    <Label text="Grass energy" />
+                    <TextField fx:id="grassEnergyField" text="5" />
+                    <Label text="Grass growth per day" />
+                    <TextField fx:id="grassGrowthField" text="3" />
+                    <Label text="Genome length" />
+                    <TextField fx:id="genomeLengthField" text="15" />
+                <Label text="Min mutation number" />
+                <TextField fx:id="minMutationNumField" text="5" />
+                <Label text="Max mutation number" />
+                <TextField fx:id="maxMutationNumField" text="10" />
+                <Label text="Parasite number" />
+                <TextField fx:id="parasiteNumberField" text="3" />
+                <Label text="Parasite energy loss " />
+                <TextField fx:id="parasiteEnergyLossField" text="5" />
+                <Label text="Parasite energy gain" />
+                <TextField fx:id="parasiteEnergyGainField" text="5" />
 
                 <Button onAction="#onSimulationStartClicked" text="Start simulation Basic Mode" />
                 <Button onAction="#onParasiteSimulationStartClicked" text="Start simulation Parasite Mode" />
@@ -77,7 +78,8 @@
     <right>
         <VBox prefHeight="550.0" prefWidth="250.0">
             <Label text="Prędkość symulacji" />
-            <Slider fx:id="speedSlider" min="1" max="100" value="20" onMouseReleased="#changeSpeed"/>
+            <Slider fx:id="speedSlider" max="100" min="1" onMouseReleased="#changeSpeed" value="20" />
+
             <Label text="Statystyki" />
             <Label fx:id="dayLabel" text="Dzień: 0" />
             <Label fx:id="animalCountLabel" text="Zwierzęta: 0" />
@@ -89,6 +91,17 @@
 
             <Label text="Najpopularniejszy genotyp:" />
             <TextArea fx:id="genotypesArea" editable="false" prefHeight="100" wrapText="true" />
+
+            <Label text="Wykres" />
+            <ComboBox fx:id="statsChart" />
+            <LineChart fx:id="chart" horizontalGridLinesVisible="false" legendVisible="false" verticalGridLinesVisible="false">
+                <xAxis>
+                    <NumberAxis forceZeroInRange="false" label="dzień" minorTickVisible="false" side="BOTTOM" tickMarkVisible="false" />
+                </xAxis>
+                <yAxis>
+                    <NumberAxis minorTickVisible="false" side="LEFT" tickMarkVisible="false" />
+                </yAxis>
+            </LineChart>
 
         </VBox>
     </right>

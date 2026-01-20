@@ -15,6 +15,8 @@ import javafx.fxml.FXML;
 import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.chart.LineChart;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -108,7 +110,20 @@ public class SimulationPresenter implements MapChangeListener {
     public TextArea genotypesArea;
     @FXML
     private Slider speedSlider;
+    @FXML
+    private ComboBox<String> statsChart;
+    @FXML
+    private LineChart<Number, Number> chart;
 
+    private XYChart.Series<Number, Number> currentChart = new XYChart.Series<>();
+
+    @FXML
+    public void initialize(){
+        String [] items = {"liczba zwierzaków","liczba roślin","wolne pola","średnia energia zwierzaków","średnia długość życia","średnia ilość dzieci"};
+        statsChart.getItems().addAll(items);
+        chart.getData().add(currentChart);
+        statsChart.setOnAction(event -> currentChart.getData().clear());
+    }
 
     @FXML
     public void onPauseClicked() {
@@ -274,6 +289,7 @@ public class SimulationPresenter implements MapChangeListener {
         if (simulation != null) {
             simulation.stop();
         }
+        currentChart.getData().clear();
         System.out.println("START SYMULACJI");
         simulation=getConfiguration(basic_mode);
         simulation.setPresenter(this);
@@ -304,8 +320,28 @@ public class SimulationPresenter implements MapChangeListener {
             avgLifespanLabel.setText("Średnia długość życia: " + simulation.averageLifespan());
             avgChildrenLabel.setText("Średnia liczba dzieci: " + simulation.averageChildCount());
             genotypesArea.setText( simulation.mostPopularGenome());
+            updateChart();
         });
     }
+
+    private void updateChart(){
+        int axisX = simulation.getDay();
+        double axisY = 0;
+
+        // {"liczba zwierzaków","liczba roślin","wolne pola","średnia energia zwierzaków","średnia długość życia", "średnia ilość dzieci"};
+        switch (statsChart.getValue()){
+            case "liczba zwierzaków" -> axisY = simulation.getAnimalCount();
+            case "liczba roślin" -> axisY = simulation.getPlantCount();
+            case "wolne pola" -> axisY = simulation.getFreeSpaces();
+            case "średnia energia zwierzaków" -> axisY = simulation.averageEnergy();
+            case "średnia długość życia" -> axisY = simulation.averageLifespan();
+            case "średnia ilość dzieci" -> axisY = simulation.averageChildCount();
+        }
+
+        currentChart.getData().add(new XYChart.Data<>(axisX, axisY));
+
+    }
+
 
     public Simulation getConfiguration(boolean basic_mode) {
         int animalNum = Integer.parseInt(animalNumField.getText());
