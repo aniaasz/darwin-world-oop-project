@@ -15,10 +15,7 @@ import javafx.fxml.FXML;
 import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
@@ -109,6 +106,8 @@ public class SimulationPresenter implements MapChangeListener {
     private Button pauseButton;
     @FXML
     public TextArea genotypesArea;
+    @FXML
+    private Slider speedSlider;
 
 
     @FXML
@@ -121,6 +120,14 @@ public class SimulationPresenter implements MapChangeListener {
             } else {
                 pauseButton.setText("Zastopuj");
             }
+        }
+    }
+
+    @FXML
+    public void changeSpeed(){
+        if (simulation != null) {
+            int newSleepTime = (int) (10000 / speedSlider.getValue());
+            simulation.setSleepTime(newSleepTime);
         }
     }
 
@@ -270,6 +277,8 @@ public class SimulationPresenter implements MapChangeListener {
         System.out.println("START SYMULACJI");
         simulation=getConfiguration(basic_mode);
         simulation.setPresenter(this);
+        int sleepTime = (int) (10000 / speedSlider.getValue());
+        simulation.setSleepTime(sleepTime);
         setWorldMap(simulation.getMap());
 
         Platform.runLater(this::drawMap);

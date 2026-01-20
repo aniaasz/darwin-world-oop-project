@@ -76,6 +76,8 @@
     </center>
     <right>
         <VBox prefHeight="550.0" prefWidth="250.0">
+            <Label text="Prędkość symulacji" />
+            <Slider fx:id="speedSlider" min="1" max="100" value="20" onMouseReleased="#changeSpeed"/>
             <Label text="Statystyki" />
             <Label fx:id="dayLabel" text="Dzień: 0" />
             <Label fx:id="animalCountLabel" text="Zwierzęta: 0" />

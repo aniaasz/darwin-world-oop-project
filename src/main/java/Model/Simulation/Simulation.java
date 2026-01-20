@@ -40,6 +40,7 @@ public class Simulation implements Runnable{
     private WorldMap map;
     private List<Animal> animals;
     private int day=1;
+    private int sleepTime=500;
 
     private SimulationPresenter presenter;
 
@@ -78,6 +79,10 @@ public class Simulation implements Runnable{
 
     public boolean isPaused() {
         return paused;
+    }
+
+    public void setSleepTime(int sleepTime) {
+        this.sleepTime = sleepTime;
     }
 
     private void initializeMap(){
@@ -155,7 +160,7 @@ public class Simulation implements Runnable{
 
 
             try{
-                Thread.sleep(1000);
+                Thread.sleep(sleepTime);
             }catch (InterruptedException e){
                 System.out.println(e.getMessage());
                 running=false;
