@@ -16,6 +16,10 @@ public class Parasite extends Animal {
         this.energyTaken=energyTaken;
     }
 
+    public void setInPanic(boolean inPanic) {
+        this.inPanic = inPanic;
+    }
+
     public void addHost(GoodAnimal host){
         this.host=host;
     }
@@ -28,6 +32,7 @@ public class Parasite extends Animal {
         if (host!=null){
             if (!host.isAlive()){// jesli host umarl
                 inPanic=true; // pasozyt panikuje
+                host.removeParasite(this);
                 removeHost();
             }
         }

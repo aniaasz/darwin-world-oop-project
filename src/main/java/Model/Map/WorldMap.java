@@ -31,8 +31,8 @@ public class WorldMap {
         this.upperRight = new Vector2d(width-1,height-1);
 
         this.jungleHeight = (int) (height * 0.2);
-        this.jungleWidth = (int) (width * 0.2);
-        this.jungleXStart = (width-jungleWidth)/2;
+        this.jungleWidth = width-1;
+        this.jungleXStart = 0;
         this.jungleXEnd = jungleXStart+jungleWidth;
         this.jungleYStart = (height - jungleHeight) / 2;
         this.jungleYEnd = jungleYStart + jungleHeight;

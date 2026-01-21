@@ -141,6 +141,9 @@ public class Simulation implements Runnable{
         return map.freeSpaces();
     }
 
+    public int getAnimalEnergy() {
+        return animalEnergy;
+    }
 
     private boolean shouldContinue() {
         // todo:: warunki stopu symulacji
@@ -186,6 +189,9 @@ public class Simulation implements Runnable{
                     for(Animal possibleHost: animalsAtPos){
                         if(possibleHost instanceof GoodAnimal host && host.isAlive()){
                             parasite.addHost(host);
+                            host.setParasite(parasite);
+                            parasite.setInPanic(false);
+                            System.out.println("przypisano pasożyta -> host na " + host.getPosition());
                             break;
                         }
                     }
@@ -250,6 +256,11 @@ public class Simulation implements Runnable{
             if (!animal.isAlive()){
                 animalsToRemove.add(animal);
                 map.removeAnimal(animal);
+                if(animal instanceof GoodAnimal goodAnimal){
+                    if (goodAnimal.getParasite() != null) {
+                        goodAnimal.getParasite().setInPanic(true);
+                    }
+                }
             }
         }
         animals.removeAll(animalsToRemove);

@@ -20,12 +20,12 @@ public class SimulationApp extends Application {
         FXMLLoader loader = new FXMLLoader(); // zainicjowanie wczytywania FXML
 
         // wczytanie zasobu z katalogu resources (uniwersalny sposób)
-        loader.setLocation(getClass().getClassLoader().getResource("simulation.fxml"));
+        loader.setLocation(getClass().getClassLoader().getResource("configuration.fxml"));
 
         // Wczytanie FXML, konwersja FXML -> obiekty w Javie
         BorderPane viewRoot = loader.load();
 
-        SimulationPresenter presenter = loader.getController();
+        ConfigurationPresenter presenter = loader.getController();
 //        WorldMap worldMap = new WorldMap(10,3);
 //        presenter.setWorldMap(worldMap);
 
@@ -41,8 +41,8 @@ public class SimulationApp extends Application {
         primaryStage.setScene(scene);
 
         // konfiguracja okna
-        primaryStage.setTitle("Simulation app");
-        primaryStage.setFullScreen(true);
+        primaryStage.setTitle("Konfiguracja");
+        primaryStage.setFullScreen(false);
         primaryStage.minWidthProperty().bind(viewRoot.minWidthProperty());
         primaryStage.minHeightProperty().bind(viewRoot.minHeightProperty());
     }

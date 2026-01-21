@@ -9,6 +9,10 @@ public class GoodAnimal extends Animal {
         super(position, genome,initialEnergy);
     }
 
+    public Parasite getParasite() {
+        return parasite;
+    }
+
     public void setParasite(Parasite parasite) {
         this.parasite=parasite;
     }

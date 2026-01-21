@@ -7,65 +7,7 @@
 <?import javafx.scene.text.*?>
 
 <BorderPane minHeight="550.0" minWidth="850.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Presenter.SimulationPresenter">
-    <left>
-        <VBox prefHeight="550.0">
-            <Label text="Sterowanie" />
-<!--            <Button onAction="#onSimulationStartClicked" text="Start simulation Basic Mode" />-->
-<!--            <Button onAction="#onParasiteSimulationStartClicked" text="Start simulation Parasite Mode" />-->
-            <Button fx:id="pauseButton" onAction="#onPauseClicked" text="Zastopuj" />
-            <Button fx:id="stopButton" onAction="#onStopClicked" text="Zakończ" />
 
-
-            <VBox>
-                    <Label text="Konfiguracja">
-                        <font>
-                            <Font size="24" />
-                        </font>
-                    </Label>
-
-                    <Label text="Długość mapy" />
-                    <TextField fx:id="mapHeightField" text="10" />
-                    <Label text="Szerokość mapy" />
-                    <TextField fx:id="mapWidthField" text="10" />
-                    <Label text="Początkowa liczba zwierząt" />
-                    <TextField fx:id="animalNumField" text="5" />
-                <Label text="Energia początkowa" />
-                <TextField fx:id="animalStartEnergyField" text="20" />
-                    <Label text="Dzienna strata energii" />
-                    <TextField fx:id="animalEnergyLossField" text="2" />
-                    <Label text="Minimalna energia do rozmnażania" />
-                    <TextField fx:id="animalMinEnergyToReproduceField" text="10" />
-                    <Label text="Energia zużywana na rozmnażanie" />
-                    <TextField fx:id="animalEnergyToReproduce" text="5" />
-                    <Label text="Początkowa liczba roślin" />
-                    <TextField fx:id="grassNumField" text="10" />
-                    <Label text="Energia dostarczana przez roślinę" />
-                    <TextField fx:id="grassEnergyField" text="5" />
-                    <Label text="Dzienna liczba nowych roślin" />
-                    <TextField fx:id="grassGrowthField" text="3" />
-                    <Label text="Długość genomu" />
-                    <TextField fx:id="genomeLengthField" text="15" />
-                <Label text="Minimalna liczba mutacji" />
-                <TextField fx:id="minMutationNumField" text="5" />
-                <Label text="Maksymalna liczba mutacji" />
-                <TextField fx:id="maxMutationNumField" text="10" />
-                <Label text="Początkowa liczba pasożytów" />
-                <TextField fx:id="parasiteNumberField" text="3" />
-                <Label text="Energia tracona przez żywiciela" />
-                <TextField fx:id="parasiteEnergyGainField" text="5" />
-                <Label text="Strata energii po śmierci żywiciela" />
-                <TextField fx:id="parasiteEnergyLossField" text="5" />
-
-                <Button onAction="#onSimulationStartClicked" text="Start simulation Basic Mode" />
-                <Button onAction="#onParasiteSimulationStartClicked" text="Start simulation Parasite Mode" />
-
-                </VBox>
-
-
-
-        </VBox>
-
-    </left>
     <center>
 <!--        <VBox alignment="TOP_CENTER" prefHeight="342.0" prefWidth="850.0" styleClass="map">-->
             <Canvas fx:id="mapGrid" />
@@ -76,6 +18,10 @@
         <VBox prefHeight="550.0" prefWidth="250.0">
             <Label text="Prędkość symulacji" />
             <Slider fx:id="speedSlider" max="100" min="1" onMouseReleased="#changeSpeed" value="20" />
+
+
+            <Button fx:id="pauseButton" onAction="#onPauseClicked" text="Zastopuj" />
+            <Button fx:id="stopButton" onAction="#onStopClicked" text="Zakończ" />
 
             <Label text="Statystyki" />
             <Label fx:id="dayLabel" text="Dzień: 0" />

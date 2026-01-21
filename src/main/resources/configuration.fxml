@@ -1,17 +1,169 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
+<?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
-<BorderPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            minHeight="550.0" minWidth="850.0"
-            fx:controller="Presenter.ConfigurationPresenter">
+<BorderPane minHeight="550.0" minWidth="850.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Presenter.ConfigurationPresenter">
+
+    <top>
+        <Label alignment="CENTER" contentDisplay="CENTER" text="Konfiguracja" BorderPane.alignment="CENTER">
+            <font>
+                <Font size="24" />
+            </font>
+            <BorderPane.margin>
+                <Insets bottom="10" top="10" />
+            </BorderPane.margin>
+        </Label>
+    </top>
+
     <center>
-        <TextField>Konfiguracja</TextField>
+        <HBox alignment="CENTER" spacing="40">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20" />
+            </padding>
+
+            <VBox alignment="TOP_CENTER" spacing="15">
+                <Label text="Parametry mapy">
+                    <font>
+                        <Font name="System Bold" size="12" />
+                    </font>
+                </Label>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Długość" minWidth="100" />
+                    <TextField fx:id="mapHeightField" maxWidth="60" prefWidth="60" text="10" />
+                    <Label text="Szerokość" minWidth="80" />
+                    <TextField fx:id="mapWidthField" maxWidth="60" prefWidth="60" text="10" />
+                </HBox>
+
+                <Label text="Początkowe ilości obiektów">
+                    <font>
+                        <Font name="System Bold" size="12" />
+                    </font>
+                    <VBox.margin>
+                        <Insets top="10" />
+                    </VBox.margin>
+                </Label>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Zwierzęta" minWidth="100" />
+                    <TextField fx:id="animalNumField" maxWidth="60" prefWidth="60" text="5" />
+                    <Label text="Rośliny" minWidth="80" />
+                    <TextField fx:id="grassNumField" maxWidth="60" prefWidth="60" text="10" />
+                </HBox>
+
+                <Label text="Energia dostarczana przez zjedzenie rośliny">
+                    <font>
+                        <Font name="System Bold" size="12" />
+                    </font>
+                    <VBox.margin>
+                        <Insets top="10" />
+                    </VBox.margin>
+                </Label>
+                <TextField fx:id="grassEnergyField" maxWidth="60" prefWidth="60" text="5" />
+
+                <Label text="Parametry zwierzaka">
+                    <font>
+                        <Font name="System Bold" size="12" />
+                    </font>
+                    <VBox.margin>
+                        <Insets top="10" />
+                    </VBox.margin>
+                </Label>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Energia początkowa" minWidth="120" />
+                    <TextField fx:id="animalStartEnergyField" maxWidth="60" prefWidth="60" text="20" />
+                    <Label text="Długość genomu" minWidth="110" />
+                    <TextField fx:id="genomeLengthField" maxWidth="60" prefWidth="60" text="15" />
+                </HBox>
+
+                <Label text="Codzienne zmiany">
+                    <font>
+                        <Font name="System Bold" size="12" />
+                    </font>
+                    <VBox.margin>
+                        <Insets top="10" />
+                    </VBox.margin>
+                </Label>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Tracona energia" minWidth="120" />
+                    <TextField fx:id="animalEnergyLossField" maxWidth="60" prefWidth="60" text="2" />
+                    <Label text="Nowe rośliny" minWidth="110" />
+                    <TextField fx:id="grassGrowthField" maxWidth="60" prefWidth="60" text="3" />
+                </HBox>
+
+                <Label text="Rozmnażanie">
+                    <font>
+                        <Font name="System Bold" size="12" />
+                    </font>
+                    <VBox.margin>
+                        <Insets top="10" />
+                    </VBox.margin>
+                </Label>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Minimalna energia" minWidth="120" />
+                    <TextField fx:id="animalMinEnergyToReproduceField" maxWidth="60" prefWidth="60" text="10" />
+                    <Label text="Energia zużywana" minWidth="110" />
+                    <TextField fx:id="animalEnergyToReproduce" maxWidth="60" prefWidth="60" text="5" />
+                </HBox>
+
+                <Label text="Mutacje">
+                    <font>
+                        <Font name="System Bold" size="12" />
+                    </font>
+                    <VBox.margin>
+                        <Insets top="10" />
+                    </VBox.margin>
+                </Label>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Minimalna liczba" minWidth="120" />
+                    <TextField fx:id="minMutationNumField" maxWidth="60" prefWidth="60" text="5" />
+                    <Label text="Maksymalna liczba" minWidth="110" />
+                    <TextField fx:id="maxMutationNumField" maxWidth="60" prefWidth="60" text="10" />
+                </HBox>
+
+                <Button onAction="#onSimulationStartClicked" text="Symulacja tryb podstawowy">
+                    <VBox.margin>
+                        <Insets top="20" />
+                    </VBox.margin>
+                </Button>
+            </VBox>
+
+            <VBox alignment="TOP_CENTER" spacing="15">
+                <Label text="Początkowa liczba pasożytów">
+                    <font>
+                        <Font name="System Bold" size="12" />
+                    </font>
+                </Label>
+                <TextField fx:id="parasiteNumberField" alignment="CENTER" maxWidth="60" prefWidth="60" text="3" />
+
+                <Label text="Energia tracona przez żywiciela">
+                    <font>
+                        <Font name="System Bold" size="12" />
+                    </font>
+                    <VBox.margin>
+                        <Insets top="10" />
+                    </VBox.margin>
+                </Label>
+                <TextField fx:id="parasiteEnergyGainField" maxWidth="60" prefWidth="60" text="5" />
+
+                <Label text="Strata energii po śmierci żywiciela">
+                    <font>
+                        <Font name="System Bold" size="12" />
+                    </font>
+                    <VBox.margin>
+                        <Insets top="10" />
+                    </VBox.margin>
+                </Label>
+                <TextField fx:id="parasiteEnergyLossField" maxWidth="60" prefWidth="60" text="5" />
+
+                <Button onAction="#onParasiteSimulationStartClicked" text="Symulacja tryb pasożyty">
+                    <VBox.margin>
+                        <Insets top="20" />
+                    </VBox.margin>
+                </Button>
+            </VBox>
+        </HBox>
     </center>
 
 </BorderPane>

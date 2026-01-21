@@ -55,48 +55,7 @@ public class SimulationPresenter implements MapChangeListener {
     @FXML
     public Label freeSpacesLabel;
 
-    @FXML
-    public TextField animalNumField;
 
-    @FXML
-    public TextField mapWidthField;
-    @FXML
-    public TextField mapHeightField;
-    @FXML
-    public TextField animalEnergyLossField;
-    @FXML
-    public TextField animalStartEnergyField;
-
-    @FXML
-    public TextField animalMinEnergyToReproduceField;
-
-    @FXML
-    public TextField animalEnergyToReproduce;
-    @FXML
-    public TextField grassNumField;
-    @FXML
-    public TextField grassEnergyField;
-
-    @FXML
-    public TextField grassGrowthField;
-
-    @FXML
-    public TextField genomeLengthField;
-
-    @FXML
-    public TextField minMutationNumField;
-
-    @FXML
-    public TextField maxMutationNumField;
-
-    @FXML
-    public TextField parasiteNumberField;
-
-    @FXML
-    public TextField parasiteEnergyLossField;
-
-    @FXML
-    public TextField parasiteEnergyGainField;
 
     @FXML
     public Label avgEnergyLabel;
@@ -211,6 +170,21 @@ public class SimulationPresenter implements MapChangeListener {
 
         clearGrid();
 
+        for(int x = 1; x < mapWidth + 1; x++){
+            for(int y = 1; y < mapHeight + 1; y++){
+                Vector2d pos = new Vector2d(bounds.lowerLeft().getX()+(x-1), bounds.lowerLeft().getY()+(mapHeight-y));
+
+                if (worldMap.isJungle(pos)) {
+                    graphics.setFill(Color.rgb(144, 238, 144));
+                } else {
+                    graphics.setFill(Color.rgb(245, 222, 179));
+                }
+
+                graphics.fillRect(x * CELL_WIDTH, y * CELL_HEIGHT, CELL_WIDTH, CELL_HEIGHT);
+            }
+        }
+
+
         graphics.setStroke(Color.GRAY);
         graphics.setLineWidth(1);
 
@@ -247,31 +221,30 @@ public class SimulationPresenter implements MapChangeListener {
                         graphics.fillText("\uD83E\uDEB7",CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2+y*CELL_HEIGHT);
                     }
                     else if (object instanceof GoodAnimal){
-                        if(((GoodAnimal) object).getAge()<=5){
+                        if(((GoodAnimal) object).getParasite()!=null){
                             graphics.fillText("\uD83D\uDC22", CELL_WIDTH / 2 + x * CELL_WIDTH, CELL_HEIGHT / 2 + y * CELL_HEIGHT);
 
                         }else {
                             graphics.fillText("\uD83D\uDC38", CELL_WIDTH / 2 + x * CELL_WIDTH, CELL_HEIGHT / 2 + y * CELL_HEIGHT);
                         }
-                        configureFont(graphics, 5, Color.GREENYELLOW);
-                        double energyRatio = (double) ((GoodAnimal) object).getEnergy() / 100; // todo:: ustalenie skalowania energii
+                        graphics.setFill(Color.rgb(4, 46, 4));
+                        double energyRatio = (double) ((GoodAnimal) object).getEnergy() / (simulation.getAnimalEnergy()*5);
                         double barWidth = Math.min(1, energyRatio) * (CELL_WIDTH - 4); // aby nie wyszło poza komórkę
-
                         graphics.fillRect(x * CELL_WIDTH + 2, (y + 1) * CELL_HEIGHT - 5, barWidth,5);
 
-                        configureFont(graphics, CELL_HEIGHT/2, Color.BLACK);
+                        graphics.setFill(Color.BLACK);
                         graphics.setFont(Font.font("Segoe UI Emoji", CELL_HEIGHT * 0.7));
 
                     } else if (object instanceof Parasite) {
                         graphics.fillText("\uD83D\uDC1B",CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2+y*CELL_HEIGHT);
 
-                        configureFont(graphics, 5, Color.ORANGERED);
-                        double energyRatio = (double) ((Parasite) object).getEnergy() / 100; // todo:: ustalenie skalowania energii
+                        graphics.setFill(Color.rgb(108, 21, 65));
+                        double energyRatio = (double) ((Parasite) object).getEnergy() / (simulation.getAnimalEnergy()*5);
                         double barWidth = Math.min(1, energyRatio) * (CELL_WIDTH - 4); // aby nie wyszło poza komórkę
 
                         graphics.fillRect(x * CELL_WIDTH + 2, (y + 1) * CELL_HEIGHT - 5, barWidth,5);
 
-                        configureFont(graphics, CELL_HEIGHT/2, Color.BLACK);
+                        graphics.setFill(Color.BLACK);
                         graphics.setFont(Font.font("Segoe UI Emoji", CELL_HEIGHT * 0.7));
                     }
                 }
@@ -281,31 +254,51 @@ public class SimulationPresenter implements MapChangeListener {
 
     }
 
-    public void onSimulationStartClicked(){
-        startSimulation(true);
 
-    }
-    public void onParasiteSimulationStartClicked(ActionEvent actionEvent) {
-        startSimulation(false);
-    }
 
-    public void startSimulation(boolean basic_mode){
-        if (simulation != null) {
-            simulation.stop();
-        }
+    public void startSimulation(Simulation simulation){
+
+        this.simulation = simulation;
         currentChart.getData().clear();
         System.out.println("START SYMULACJI");
-        simulation=getConfiguration(basic_mode);
+
         simulation.setPresenter(this);
         int sleepTime = (int) (10000 / speedSlider.getValue());
         simulation.setSleepTime(sleepTime);
-        setWorldMap(simulation.getMap());
+//        setWorldMap(this.simulation.getMap());
 
-        Platform.runLater(this::drawMap);
+        this.worldMap = simulation.getMap();
+        this.worldMap.addObserver(this);
 
-        simulationThread = new Thread(simulation);
-        simulationThread.setDaemon(true);
-        simulationThread.start();
+        Boundary bounds = worldMap.getCurrentBounds();
+        int mapHeight =bounds.upperRight().getX() - bounds.lowerLeft().getX() + 1;;
+        int mapWidth=bounds.upperRight().getY() - bounds.lowerLeft().getY() + 1;;
+
+        //todo:: sprawdzenie dla innych liczb
+        int mapSize = Math.max(mapHeight, mapWidth);
+        if (mapSize > 50){
+            CELL_HEIGHT = Math.max(800 / mapSize, 8);;
+        } else if (mapSize>10) {
+            CELL_HEIGHT = 600/mapSize;
+        }
+        else
+        {
+            CELL_HEIGHT = 40;
+        }
+
+
+        CELL_WIDTH=CELL_HEIGHT;
+
+//        Platform.runLater(this::drawMap);
+        drawMap();
+
+        Platform.runLater(()->{
+            simulationThread = new Thread(this.simulation);
+            simulationThread.setDaemon(true);
+            simulationThread.start();
+        });
+
+
 
     }
 
@@ -329,6 +322,7 @@ public class SimulationPresenter implements MapChangeListener {
     }
 
     private void updateChart(){
+        if (statsChart.getValue() == null) return;
         int axisX = simulation.getDay();
         double axisY = 0;
 
@@ -346,79 +340,6 @@ public class SimulationPresenter implements MapChangeListener {
 
     }
 
-
-    public Simulation getConfiguration(boolean basic_mode) {
-        int animalNum = Integer.parseInt(animalNumField.getText());
-        int mapWidth = Integer.parseInt(mapWidthField.getText());
-        int mapHeight = Integer.parseInt(mapHeightField.getText());
-        int animalEnergy=Integer.parseInt(animalStartEnergyField.getText());
-        int animalEnergyLoss=Integer.parseInt(animalEnergyLossField.getText());
-        int minEnergyToReproduce=Integer.parseInt(animalMinEnergyToReproduceField.getText());
-        int reproduceEnergy=Integer.parseInt(animalEnergyToReproduce.getText());
-        int grassNum = Integer.parseInt(grassNumField.getText());
-        int grassEnergy=Integer.parseInt(grassEnergyField.getText());
-        int grassGrowth=Integer.parseInt(grassGrowthField.getText());
-        int genomeLength=Integer.parseInt(genomeLengthField.getText());
-        int minMutationNum=Integer.parseInt(minMutationNumField.getText());
-        int maxMutationNum=Integer.parseInt(maxMutationNumField.getText());
-        int parasiteNum=Integer.parseInt(parasiteNumberField.getText());
-        int parasiteEnergyLoss=Integer.parseInt(parasiteEnergyLossField.getText());
-        int parasiteEnergyGain=Integer.parseInt(parasiteEnergyGainField.getText());
-        Simulation simulation;
-        if (basic_mode) {
-            simulation = new Simulation(
-                    mapHeight,
-                    mapWidth,
-                    grassNum,
-                    grassEnergy,
-                    grassGrowth,
-                    animalNum,
-                    animalEnergy,
-                    animalEnergyLoss,
-                    minEnergyToReproduce,
-                    reproduceEnergy,
-                    minMutationNum,
-                    maxMutationNum,
-                    genomeLength,
-                    0,
-                    0,
-                    0);
-        }else{
-            simulation = new Simulation(
-                    mapHeight,
-                    mapWidth,
-                    grassNum,
-                    grassEnergy,
-                    grassGrowth,
-                    animalNum,
-                    animalEnergy,
-                    animalEnergyLoss,
-                    minEnergyToReproduce,
-                    reproduceEnergy,
-                    minMutationNum,
-                    maxMutationNum,
-                    genomeLength,
-                    parasiteNum,
-                    parasiteEnergyGain,
-                    parasiteEnergyLoss);
-        }
-
-        //todo:: sprawdzenie dla innych liczb
-        int mapSize = Math.max(mapHeight, mapWidth);
-        if (mapSize > 50){
-            CELL_HEIGHT = Math.max(800 / mapSize, 8);;
-        } else if (mapSize>10) {
-            CELL_HEIGHT = 600/mapSize;
-        }
-        else
-        {
-            CELL_HEIGHT = 40;
-        }
-
-
-        CELL_WIDTH=CELL_HEIGHT;
-            return simulation;
-    }
 
 
 }
