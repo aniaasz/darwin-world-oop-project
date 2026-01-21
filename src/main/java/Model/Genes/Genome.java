@@ -40,7 +40,6 @@ public class Genome {
         int[] childGenes = new int[len];
 
         boolean startFromLeft = random.nextBoolean();
-        // todo:: sprawdzenie czy na pewno dobrze się kopiują geny
         if (startFromLeft){
             System.arraycopy(strongGenes.genes, 0, childGenes, 0, split);
             System.arraycopy(weakGenes.genes, split, childGenes, split, len - split);
@@ -51,7 +50,7 @@ public class Genome {
         }
 
         int mutationsCount = random.nextInt(minMutation,maxMutation+1);
-        // todo:: powtarzanie się losowanych indeksów do mutacji?
+        // todo:: naprawienie powtarzanie się losowanych indeksów do mutacji
         for (int i = 0; i < mutationsCount; i++) {
             int randomIndex = random.nextInt(len);
             childGenes[randomIndex] = random.nextInt(8);

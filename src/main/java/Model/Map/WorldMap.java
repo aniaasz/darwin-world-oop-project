@@ -179,7 +179,7 @@ public class WorldMap {
     public void addRandomPlant() {
         Vector2d position = getRandomPlantPosition();
 
-        // todo:: ile maks prob na losowanie?
+        // todo:: zmiana jakoś algorytmu aby nie bylo ilosci losowan
         int attempts = 0;
         while (objectAt(position) instanceof Plant && attempts < 100) {
             position = getRandomPlantPosition();

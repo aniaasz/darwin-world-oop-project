@@ -42,6 +42,8 @@ public class Simulation implements Runnable{
     private List<Animal> animals;
     private int day=1;
     private int sleepTime=500;
+    public int allAnimalsCnt;
+    public int ageCnt=0;
 
     private SimulationPresenter presenter;
 
@@ -69,6 +71,7 @@ public class Simulation implements Runnable{
 
         this.map=new WorldMap(mapWidth, mapHeight);
         animals=new ArrayList<>();
+        this.allAnimalsCnt = animalNum;
 
         initializeMap();
 
@@ -146,9 +149,8 @@ public class Simulation implements Runnable{
     }
 
     private boolean shouldContinue() {
-        // todo:: warunki stopu symulacji
         // Warunki stopu symulacji
-        return !animals.isEmpty() && day < 1000; // na razie losowa liczba aby nie szlo w nieskonczonosc
+        return !animals.isEmpty();
     }
 
 
@@ -256,6 +258,7 @@ public class Simulation implements Runnable{
             if (!animal.isAlive()){
                 animalsToRemove.add(animal);
                 map.removeAnimal(animal);
+                ageCnt += animal.getAge();
                 if(animal instanceof GoodAnimal goodAnimal){
                     if (goodAnimal.getParasite() != null) {
                         goodAnimal.getParasite().setInPanic(true);
@@ -335,6 +338,7 @@ public class Simulation implements Runnable{
                 map.addAnimal(newAnimal);
                 System.out.println("  Stworzono dziecko: " + newAnimal.getPosition() +
                         ": energia: " + newAnimal.getEnergy());
+                allAnimalsCnt++;
             }
 
             // Rozmnazanie pasozytow
@@ -370,6 +374,7 @@ public class Simulation implements Runnable{
                 map.addAnimal(newParasite);
                 System.out.println("  Stworzono dziecko pasożytnicze: " + newParasite.getPosition() +
                         ": energia: " + newParasite.getEnergy());
+                allAnimalsCnt++;
             }
         }
         animals.addAll(newAnimals);
@@ -386,13 +391,8 @@ public class Simulation implements Runnable{
     }
 
     public int averageLifespan() {
-        if (animals.isEmpty()) return 0;
-        int animalsCnt = animals.size();
-        int sumLifespan = 0;
-        for (Animal animal: animals){
-            sumLifespan += animal.getAge();
-        }
-        return sumLifespan / animalsCnt;
+        if (allAnimalsCnt ==0) return 0;
+        return ageCnt / allAnimalsCnt;
     }
 
     public int averageChildCount() {
