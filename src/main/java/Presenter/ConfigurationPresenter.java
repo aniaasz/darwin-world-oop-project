@@ -59,6 +59,12 @@ public class ConfigurationPresenter {
             stage.setTitle(basicMode ? "Tryb Podstawowy" : "Tryb Pasożyty");
             Scene scene = new Scene(root);
             stage.setScene(scene);
+            stage.maximizedProperty().addListener((_, _, clicked) -> {
+                if (clicked) {
+                    stage.setMaximized(false);
+                    stage.setFullScreen(true);
+                }
+            });
             stage.show();
 
             presenter.startSimulation(simulation);

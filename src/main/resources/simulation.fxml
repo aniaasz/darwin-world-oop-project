@@ -1,29 +1,46 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.*?>
 <?import javafx.scene.canvas.*?>
 <?import javafx.scene.chart.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<BorderPane minHeight="550.0" minWidth="850.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Presenter.SimulationPresenter">
+<BorderPane minHeight="800.0" minWidth="1300.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Presenter.SimulationPresenter">
 
     <center>
 <!--        <VBox alignment="TOP_CENTER" prefHeight="342.0" prefWidth="850.0" styleClass="map">-->
-            <Canvas fx:id="mapGrid" />
+            <Canvas fx:id="mapGrid" BorderPane.alignment="CENTER_LEFT" />
 
 <!--        </VBox>-->
     </center>
     <right>
         <VBox prefHeight="550.0" prefWidth="250.0">
-            <Label text="Prędkość symulacji" />
+            <Label text="Prędkość symulacji">
+                <font>
+                    <Font name="System Bold" size="15" />
+                </font>
+                <BorderPane.margin>
+                    <Insets bottom="10" top="10" />
+                </BorderPane.margin>
+            </Label>
             <Slider fx:id="speedSlider" max="100" min="1" onMouseReleased="#changeSpeed" value="20" />
 
+            <HBox alignment="CENTER" spacing="10">
+                <Button fx:id="pauseButton" onAction="#onPauseClicked" text="Zastopuj" />
+                <Button fx:id="stopButton" onAction="#onStopClicked" text="Zakończ" />
+            </HBox>
 
-            <Button fx:id="pauseButton" onAction="#onPauseClicked" text="Zastopuj" />
-            <Button fx:id="stopButton" onAction="#onStopClicked" text="Zakończ" />
 
-            <Label text="Statystyki" />
+            <Label text="Statystyki">
+                <font>
+                    <Font name="System Bold" size="20" />
+                </font>
+                <BorderPane.margin>
+                    <Insets bottom="10" top="10" />
+                </BorderPane.margin>
+            </Label>
             <Label fx:id="dayLabel" text="Dzień: 0" />
             <Label fx:id="animalCountLabel" text="Zwierzęta: 0" />
             <Label fx:id="plantCountLabel" text="Rośliny: 0" />
@@ -35,7 +52,14 @@
             <Label text="Najpopularniejszy genotyp:" />
             <TextArea fx:id="genotypesArea" editable="false" prefHeight="100" wrapText="true" />
 
-            <Label text="Wykres" />
+            <Label text="Wykres">
+                <font>
+                    <Font name="System Bold" size="20" />
+                </font>
+                <BorderPane.margin>
+                    <Insets bottom="10" top="10" />
+                </BorderPane.margin>
+            </Label>
             <ComboBox fx:id="statsChart" />
             <LineChart fx:id="chart" horizontalGridLinesVisible="false" legendVisible="false" verticalGridLinesVisible="false">
                 <xAxis>

@@ -276,20 +276,16 @@ public class SimulationPresenter implements MapChangeListener {
 
         //todo:: sprawdzenie dla innych liczb
         int mapSize = Math.max(mapHeight, mapWidth);
-        if (mapSize > 50){
-            CELL_HEIGHT = Math.max(800 / mapSize, 8);;
-        } else if (mapSize>10) {
-            CELL_HEIGHT = 600/mapSize;
+
+        if (mapSize<70){
+            CELL_WIDTH=CELL_HEIGHT = 800/(mapSize+2);
         }
         else
         {
-            CELL_HEIGHT = 40;
+            CELL_WIDTH=CELL_HEIGHT = 900/(mapSize+12);
         }
 
 
-        CELL_WIDTH=CELL_HEIGHT;
-
-//        Platform.runLater(this::drawMap);
         drawMap();
 
         Platform.runLater(()->{

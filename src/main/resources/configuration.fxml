@@ -10,7 +10,7 @@
     <top>
         <Label alignment="CENTER" contentDisplay="CENTER" text="Konfiguracja" BorderPane.alignment="CENTER">
             <font>
-                <Font size="24" />
+                <Font name="System Bold" size="24" />
             </font>
             <BorderPane.margin>
                 <Insets bottom="10" top="10" />
