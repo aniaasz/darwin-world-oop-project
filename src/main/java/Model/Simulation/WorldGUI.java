@@ -1,6 +1,6 @@
 package Model.Simulation;
 
-import Presenter.SimulationApp;
+import App.SimulationApp;
 import javafx.application.Application;
 
 public class WorldGUI {

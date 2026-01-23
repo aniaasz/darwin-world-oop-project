@@ -54,12 +54,12 @@ public abstract class Animal implements WorldElement{
     public void move(WorldMap worldMap) {
         int gene = genome.getActiveGene();
         // rotation
-        mapDirection.rotate(gene);
+        MapDirection newDir= mapDirection.rotate(gene);
 
         //move
         // narzucenie reguł ruchów na granicach mapy
-        Vector2d newPos=position.add(mapDirection.toUnitVector());
-        DirectedPosition dirPos = worldMap.resolvePosition(newPos, mapDirection);
+        Vector2d newPos=position.add(newDir.toUnitVector());
+        DirectedPosition dirPos = worldMap.resolvePosition(newPos, newDir);
 
         position = dirPos.position();
         mapDirection = dirPos.direction();

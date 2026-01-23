@@ -17,8 +17,8 @@ public class WorldMap {
     private final Map<Vector2d, List<Animal>> animals = new HashMap<>();
     private final Map<Vector2d, Plant> plants = new HashMap<>();
     private final List<MapChangeListener> observers = new ArrayList<>();
-    private List<Vector2d> freeJungleFields = new ArrayList<>();
-    private List<Vector2d> freeSteppeFields = new ArrayList<>();
+    private final List<Vector2d> freeJungleFields = new ArrayList<>();
+    private final List<Vector2d> freeSteppeFields = new ArrayList<>();
 
     // DŻUNGLA
     private final int jungleHeight;
@@ -40,8 +40,8 @@ public class WorldMap {
         this.jungleYEnd = jungleYStart + jungleHeight;
 
 
-        for (int x = 0; x <= width; x++) {
-            for (int y = 0; y <= height; y++) {
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
                 Vector2d pos = new Vector2d(x, y);
                 if (isJungle(pos)) {
                     freeJungleFields.add(pos);

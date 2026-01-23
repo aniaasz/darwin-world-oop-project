@@ -118,14 +118,6 @@ public class SimulationPresenter implements MapChangeListener {
 
         }
     }
-//
-//
-//    public void setWorldMap(WorldMap worldMap) {
-//        this.worldMap = worldMap;
-//        worldMap.addObserver(this);
-//        drawMap();
-//
-//    }
 
 
 
