@@ -248,7 +248,7 @@ public class WorldMap {
 
     public int freeSpaces(){
         int allSpaces = (upperRight.getY()+1)*(upperRight.getX()+1);
-        return allSpaces-animalCount()-plantCount();
+        return Math.max(0,allSpaces-animalCount()-plantCount());
     }
 
     public Object objectAt(Vector2d pos) {
