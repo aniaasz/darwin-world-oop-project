@@ -21,6 +21,10 @@ public abstract class Animal implements WorldElement{
         this.energy = initialEnergy;
     }
 
+    public void setMapDirection(MapDirection mapDirection) {
+        this.mapDirection = mapDirection;
+    }
+
     public int getEnergy() {
         return energy;
     }

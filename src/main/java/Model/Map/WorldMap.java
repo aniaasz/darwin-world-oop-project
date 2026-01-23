@@ -222,11 +222,11 @@ public class WorldMap {
         int y = pos.getY();
 
         // odbijanie góra/dół
-        if (pos.getY()<lowerLeft.getY()){
+        if (y<lowerLeft.getY()){
             y = lowerLeft.getY()+1;
             direction = direction.opposite();
         }
-        else if(pos.getY()>upperRight.getY()){
+        else if(y>upperRight.getY()){
             y = upperRight.getY()-1;
             direction = direction.opposite();
         }
