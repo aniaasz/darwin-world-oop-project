@@ -376,8 +376,13 @@ public class Simulation implements Runnable{
     }
 
     private void saveToCSV(){
+        String dirName="stats";
+        File dir = new File(dirName);
+        if(!dir.exists()){
+            dir.mkdirs();
+        }
 
-        String fileName = "simulation_stats_" +this.hashCode()+ ".csv";
+        String fileName = dirName+"/simulation_stats_" +this.hashCode()+ ".csv";
         File file  = new File(fileName);
         boolean exists = file.exists();
 
