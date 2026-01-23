@@ -67,4 +67,8 @@ public class Genome {
     public String toString() {
         return Arrays.toString(genes);
     }
+
+    public int[] getGenes() {
+        return genes;
+    }
 }

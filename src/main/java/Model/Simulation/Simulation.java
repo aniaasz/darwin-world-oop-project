@@ -377,14 +377,14 @@ public class Simulation implements Runnable{
 
     private void saveToCSV(){
 
-        String fileName = "statistics/simulation_stats_" +this.hashCode()+ ".csv";
+        String fileName = "simulation_stats_" +this.hashCode()+ ".csv";
         File file  = new File(fileName);
         boolean exists = file.exists();
 
         try(PrintWriter writer = new PrintWriter(new FileWriter(file, true))){
 
             if (!exists) {
-                writer.println("Dzień,Zwierzęta,Rośliny,WolnePola,ŚredniaEnergia,ŚredniaDługośćŻycia,NajpopularniejszyGenotyp");
+                writer.println("Dzien;Zwierzeta;Rosliny;WolnePola;SredniaEnergia;SredniaDlugoscZycia;NajpopularniejszyGenotyp");
             }
 
             int day = getDay();
@@ -395,7 +395,7 @@ public class Simulation implements Runnable{
             int avgLifespan = averageLifespan();
             String popularGenome = mostPopularGenome();
 
-            writer.printf("%d,%d,%d,%d,%d,%d,%s%n",
+            writer.printf("%d;%d;%d;%d;%d;%d;%s%n",
                     day, animals, plants, freeSpaces, avgEnergy, avgLifespan, popularGenome);
 
         }

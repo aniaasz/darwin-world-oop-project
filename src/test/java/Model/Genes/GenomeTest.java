@@ -2,14 +2,83 @@ package Model.Genes;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class GenomeTest {
 
 
-    // todo :: sprawdzenie czy na pewno dobrze się kopiują geny (dac min i max mutation na 0)
     @Test
-    void crossGenesTest(){
+    public void testCrossing5050(){
+        //given
         int genomeLength=10;
-        Genome strong=new Genome(new int[]{});
+        int strongEnergy = 50;
+        int weakenergy = 50;
+        Genome strong=new Genome(new int[]{5,5,5,5,5,5,5,5,5,5});
+        Genome weak = new Genome(new int[]{7,7,7,7,7,7,7,7,7,7});
+
+
+        //when
+        Genome child = Genome.crossGenes(0,0,genomeLength,strong,strongEnergy,weak,weakenergy);
+
+        int cnt =0;
+        for (int gene : child.getGenes()) {
+            if (gene == 5) {
+                cnt++;
+            }
+        }
+
+        //then
+        assertEquals(5,cnt);
+
+
+    }
+
+    @Test
+    public void testCrossing2080(){
+        //given
+        int genomeLength=10;
+        int strongEnergy = 80;
+        int weakenergy = 20;
+        Genome strong=new Genome(new int[]{5,5,5,5,5,5,5,5,5,5});
+        Genome weak = new Genome(new int[]{7,7,7,7,7,7,7,7,7,7});
+
+
+        //when
+        Genome child = Genome.crossGenes(0,0,genomeLength,strong,strongEnergy,weak,weakenergy);
+
+        int cnt =0;
+        for (int gene : child.getGenes()) {
+            if (gene == 5) {
+                cnt++;
+            }
+        }
+
+        //then
+        assertEquals(8,cnt);
+    }
+
+    @Test
+    public void testCrossing2575(){
+        //given
+        int genomeLength=10;
+        int strongEnergy = 75;
+        int weakenergy = 25;
+        Genome strong=new Genome(new int[]{5,5,5,5,5,5,5,5,5,5});
+        Genome weak = new Genome(new int[]{7,7,7,7,7,7,7,7,7,7});
+
+
+        //when
+        Genome child = Genome.crossGenes(0,0,genomeLength,strong,strongEnergy,weak,weakenergy);
+
+        int cnt =0;
+        for (int gene : child.getGenes()) {
+            if (gene == 5) {
+                cnt++;
+            }
+        }
+
+        //then
+        assertEquals(3,cnt);
     }
 
 }

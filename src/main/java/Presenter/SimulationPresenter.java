@@ -252,7 +252,7 @@ public class SimulationPresenter implements MapChangeListener {
         System.out.println("START SYMULACJI");
 
         simulation.setPresenter(this);
-        int sleepTime = (int) (10000 / speedSlider.getValue());
+        int sleepTime = (int) Math.min(5000,10000 / speedSlider.getValue());
         simulation.setSleepTime(sleepTime);
 //        setWorldMap(this.simulation.getMap());
 
@@ -263,7 +263,6 @@ public class SimulationPresenter implements MapChangeListener {
         int mapHeight =bounds.upperRight().getX() - bounds.lowerLeft().getX() + 1;
         int mapWidth=bounds.upperRight().getY() - bounds.lowerLeft().getY() + 1;
 
-        //todo:: sprawdzenie dla innych liczb
         int mapSize = Math.max(mapHeight, mapWidth);
 
         if (mapSize<70){
