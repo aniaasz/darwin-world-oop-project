@@ -47,20 +47,9 @@ public class WorldMap {
         return animals.getOrDefault(position, List.of());
     }
 
-    public Plant getPlantAt(Vector2d position) {
-        return plants.get(position);
-    }
-
     public boolean isJungle(Vector2d position) {
         return position.getX() >= jungleXStart && position.getX() <= jungleXEnd &&
                 position.getY() >= jungleYStart && position.getY() <= jungleYEnd;
-    }
-
-    public Collection<WorldElement> getAllElements() {
-        List<WorldElement> elements = new ArrayList<>();
-        elements.addAll(getAllAnimals());
-        elements.addAll(getAllPlants());
-        return elements;
     }
 
 
@@ -84,7 +73,6 @@ public class WorldMap {
         }
     }
 
-
     private List<Animal> getAllAnimals() {
         List<Animal> allAnimals = new ArrayList<>();
         for (List<Animal> animalsAtPos : animals.values()) {
@@ -93,13 +81,6 @@ public class WorldMap {
         return allAnimals;
     }
 
-//    public void moveAnimal(Animal animal){
-//        if (animal instanceof Parasite){
-//            parasiteMove((Parasite) animal);
-//            return;
-//        }
-//        move(animal);
-//    }
 
     public void moveAnimal(Animal animal){
         Vector2d oldPos = animal.getPosition();
@@ -194,7 +175,6 @@ public class WorldMap {
     }
 
 
-
     public void removePlant(Plant plant) {
         plants.remove(plant.getPosition());
     }
@@ -210,10 +190,6 @@ public class WorldMap {
         observers.add(observer);
     }
 
-    public void removeObserver(MapChangeListener observer) {
-        observers.remove(observer);
-    }
-
     protected void mapChanged(String message){
         for(MapChangeListener observer : observers){
             observer.mapChanged(this, message);
@@ -222,9 +198,6 @@ public class WorldMap {
     public boolean isOccupiedByAnimal(Vector2d position){
         return animals.containsKey(position);
     }
-
-
-
 
 
     public DirectedPosition resolvePosition(Vector2d pos, MapDirection direction){

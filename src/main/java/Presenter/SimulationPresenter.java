@@ -1,6 +1,5 @@
 package Presenter;
 
-import Model.Elements.Animal;
 import Model.Elements.GoodAnimal;
 import Model.Elements.Parasite;
 import Model.Elements.Plant;
@@ -10,7 +9,6 @@ import Model.Simulation.Simulation;
 import Model.Util.Boundary;
 import Model.Util.Vector2d;
 import javafx.application.Platform;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
@@ -22,10 +20,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.UUID;
 
 public class SimulationPresenter implements MapChangeListener {
 
@@ -39,9 +33,6 @@ public class SimulationPresenter implements MapChangeListener {
 
     @FXML
     public Canvas mapGrid;
-
-    @FXML
-    private TextArea consoleArea;
 
     @FXML
     public Label dayLabel;
@@ -74,12 +65,13 @@ public class SimulationPresenter implements MapChangeListener {
     @FXML
     private LineChart<Number, Number> chart;
 
-    private XYChart.Series<Number, Number> currentChart = new XYChart.Series<>();
+    private final XYChart.Series<Number, Number> currentChart = new XYChart.Series<>();
 
     @FXML
     public void initialize(){
         String [] items = {"liczba zwierzaków","liczba roślin","wolne pola","średnia energia zwierzaków","średnia długość życia","średnia ilość dzieci"};
         statsChart.getItems().addAll(items);
+        statsChart.getSelectionModel().select(0);
         chart.getData().add(currentChart);
         statsChart.setOnAction(event -> currentChart.getData().clear());
     }
@@ -123,21 +115,18 @@ public class SimulationPresenter implements MapChangeListener {
                 avgChildrenLabel.setText("Średnia liczba dzieci: 0");
                 genotypesArea.setText("");
             });
+
         }
     }
+//
+//
+//    public void setWorldMap(WorldMap worldMap) {
+//        this.worldMap = worldMap;
+//        worldMap.addObserver(this);
+//        drawMap();
+//
+//    }
 
-
-    public void setWorldMap(WorldMap worldMap) {
-        this.worldMap = worldMap;
-        worldMap.addObserver(this);
-        drawMap();
-
-    }
-    public void log(String message) {
-        Platform.runLater(() -> {
-            consoleArea.appendText(message + "\n");
-        });
-    }
 
 
     private void clearGrid() {
@@ -146,11 +135,11 @@ public class SimulationPresenter implements MapChangeListener {
         graphics.fillRect(0, 0, mapGrid.getWidth(), mapGrid.getHeight());
     }
 
-    private void configureFont(GraphicsContext graphics, int size, Color black) {
+    private void configureFont(GraphicsContext graphics, int size) {
         graphics.setTextAlign(TextAlignment.CENTER);
         graphics.setTextBaseline(VPos.CENTER);
         graphics.setFont(new Font("Arial", size));
-        graphics.setFill(black);
+        graphics.setFill(Color.BLACK);
     }
 
 
@@ -197,20 +186,20 @@ public class SimulationPresenter implements MapChangeListener {
             graphics.strokeLine(0, y, mapGrid.getWidth(), y);
         }
 
-        configureFont(graphics, CELL_HEIGHT/2, Color.BLACK);
+        configureFont(graphics, CELL_HEIGHT/2);
         graphics.setFont(Font.font("Segoe UI Emoji", CELL_HEIGHT * 0.7));
 
         for(int x = 0; x<mapWidth+1;x++){
             for(int y = 0; y<mapHeight+1;y++){
 
                 if (x ==0 && y==0){
-                    graphics.fillText("y/x",CELL_WIDTH/2,CELL_HEIGHT/2);
+                    graphics.fillText("y/x", (double) CELL_WIDTH /2, (double) CELL_HEIGHT /2);
                 }
                 else if(x==0){
-                    graphics.fillText(String.valueOf(bounds.lowerLeft().getY()+(mapHeight-y)),CELL_WIDTH/2,CELL_HEIGHT/2+y*CELL_HEIGHT);
+                    graphics.fillText(String.valueOf(bounds.lowerLeft().getY()+(mapHeight-y)), (double) CELL_WIDTH /2, (double) CELL_HEIGHT /2+y*CELL_HEIGHT);
                 }
                 else if(y==0){
-                    graphics.fillText(String.valueOf(bounds.lowerLeft().getX()+x-1),CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2);
+                    graphics.fillText(String.valueOf(bounds.lowerLeft().getX()+x-1), (double) CELL_WIDTH /2+x*CELL_WIDTH, (double) CELL_HEIGHT /2);
                 }
                 else{
 
@@ -218,17 +207,17 @@ public class SimulationPresenter implements MapChangeListener {
                     Object object = worldMap.objectAt(pos);
 
                     if (object instanceof Plant){
-                        graphics.fillText("\uD83E\uDEB7",CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2+y*CELL_HEIGHT);
+                        graphics.fillText("\uD83E\uDEB7", (double) CELL_WIDTH /2+x*CELL_WIDTH, (double) CELL_HEIGHT /2+y*CELL_HEIGHT);
                     }
                     else if (object instanceof GoodAnimal){
                         if(((GoodAnimal) object).getParasite()!=null){
-                            graphics.fillText("\uD83D\uDC22", CELL_WIDTH / 2 + x * CELL_WIDTH, CELL_HEIGHT / 2 + y * CELL_HEIGHT);
+                            graphics.fillText("\uD83D\uDC22", (double) CELL_WIDTH / 2 + x * CELL_WIDTH, (double) CELL_HEIGHT / 2 + y * CELL_HEIGHT);
 
                         }else {
-                            graphics.fillText("\uD83D\uDC38", CELL_WIDTH / 2 + x * CELL_WIDTH, CELL_HEIGHT / 2 + y * CELL_HEIGHT);
+                            graphics.fillText("\uD83D\uDC38", (double) CELL_WIDTH / 2 + x * CELL_WIDTH, (double) CELL_HEIGHT / 2 + y * CELL_HEIGHT);
                         }
-                        graphics.setFill(Color.rgb(4, 46, 4));
                         double energyRatio = (double) ((GoodAnimal) object).getEnergy() / (simulation.getAnimalEnergy()*5);
+                        graphics.setFill(Color.rgb(4, 46, 4));
                         double barWidth = Math.min(1, energyRatio) * (CELL_WIDTH - 4); // aby nie wyszło poza komórkę
                         graphics.fillRect(x * CELL_WIDTH + 2, (y + 1) * CELL_HEIGHT - 5, barWidth,5);
 
@@ -236,10 +225,9 @@ public class SimulationPresenter implements MapChangeListener {
                         graphics.setFont(Font.font("Segoe UI Emoji", CELL_HEIGHT * 0.7));
 
                     } else if (object instanceof Parasite) {
-                        graphics.fillText("\uD83D\uDC1B",CELL_WIDTH/2+x*CELL_WIDTH,CELL_HEIGHT/2+y*CELL_HEIGHT);
-
-                        graphics.setFill(Color.rgb(108, 21, 65));
+                        graphics.fillText("\uD83D\uDC1B", (double) CELL_WIDTH /2+x*CELL_WIDTH, (double) CELL_HEIGHT /2+y*CELL_HEIGHT);
                         double energyRatio = (double) ((Parasite) object).getEnergy() / (simulation.getAnimalEnergy()*5);
+                        graphics.setFill(Color.rgb(108, 21, 65));
                         double barWidth = Math.min(1, energyRatio) * (CELL_WIDTH - 4); // aby nie wyszło poza komórkę
 
                         graphics.fillRect(x * CELL_WIDTH + 2, (y + 1) * CELL_HEIGHT - 5, barWidth,5);
@@ -253,6 +241,7 @@ public class SimulationPresenter implements MapChangeListener {
 
 
     }
+
 
 
 
@@ -271,8 +260,8 @@ public class SimulationPresenter implements MapChangeListener {
         this.worldMap.addObserver(this);
 
         Boundary bounds = worldMap.getCurrentBounds();
-        int mapHeight =bounds.upperRight().getX() - bounds.lowerLeft().getX() + 1;;
-        int mapWidth=bounds.upperRight().getY() - bounds.lowerLeft().getY() + 1;;
+        int mapHeight =bounds.upperRight().getX() - bounds.lowerLeft().getX() + 1;
+        int mapWidth=bounds.upperRight().getY() - bounds.lowerLeft().getY() + 1;
 
         //todo:: sprawdzenie dla innych liczb
         int mapSize = Math.max(mapHeight, mapWidth);
@@ -322,7 +311,6 @@ public class SimulationPresenter implements MapChangeListener {
         int axisX = simulation.getDay();
         double axisY = 0;
 
-        // {"liczba zwierzaków","liczba roślin","wolne pola","średnia energia zwierzaków","średnia długość życia", "średnia ilość dzieci"};
         switch (statsChart.getValue()){
             case "liczba zwierzaków" -> axisY = simulation.getAnimalCount();
             case "liczba roślin" -> axisY = simulation.getPlantCount();

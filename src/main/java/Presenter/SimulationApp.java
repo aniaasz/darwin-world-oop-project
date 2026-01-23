@@ -1,6 +1,5 @@
 package Presenter;
 
-import Model.Map.WorldMap;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -25,9 +24,6 @@ public class SimulationApp extends Application {
         // Wczytanie FXML, konwersja FXML -> obiekty w Javie
         BorderPane viewRoot = loader.load();
 
-        ConfigurationPresenter presenter = loader.getController();
-//        WorldMap worldMap = new WorldMap(10,3);
-//        presenter.setWorldMap(worldMap);
 
         configureStage(primaryStage,viewRoot);
         primaryStage.show();

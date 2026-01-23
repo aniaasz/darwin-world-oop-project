@@ -135,7 +135,7 @@
                         <Font name="System Bold" size="12" />
                     </font>
                 </Label>
-                <TextField fx:id="parasiteNumberField" alignment="CENTER" maxWidth="60" prefWidth="60" text="3" />
+                <TextField fx:id="parasiteNumberField" maxWidth="60" prefWidth="60" text="3" />
 
                 <Label text="Energia tracona przez żywiciela">
                     <font>

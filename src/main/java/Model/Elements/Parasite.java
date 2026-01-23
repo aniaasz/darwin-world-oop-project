@@ -1,14 +1,13 @@
 package Model.Elements;
 
 import Model.Genes.Genome;
-import Model.Util.MapDirection;
 import Model.Util.Vector2d;
 
 public class Parasite extends Animal {
     private GoodAnimal host=null;
     private boolean inPanic=false;
-    private int energyLoss;
-    private int energyTaken;
+    private final int energyLoss;
+    private final int energyTaken;
 
     public Parasite(Vector2d position, Genome genome, int initialEnergy,int energyLoss,int energyTaken) {
         super(position, genome,initialEnergy);

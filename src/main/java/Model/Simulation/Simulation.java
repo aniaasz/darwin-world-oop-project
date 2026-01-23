@@ -6,7 +6,6 @@ import Model.Elements.Parasite;
 import Model.Elements.Plant;
 import Model.Genes.Genome;
 import Model.Map.WorldMap;
-import Model.Util.MapDirection;
 import Model.Util.RandomPositionGenerator;
 import Model.Util.Vector2d;
 import Presenter.SimulationPresenter;
@@ -20,6 +19,7 @@ import java.util.*;
 
 public class Simulation implements Runnable{
 
+    // Konfiguracja
     private final int mapHeight; // wysokość mapy
     private final int mapWidth; // szerokość mapy,
     private final int grassNum; // startowa liczba roślin,
@@ -36,15 +36,17 @@ public class Simulation implements Runnable{
     private final int parasiteNum; // startowa liczba pasożytów
     private final int parasiteEnergyGain; // energia tracona przez żywiciela na jednego pasożyta (czyli energia którą pasożyt zyskuje od żywiciela)
     private final int parasiteEnergyLoss; // energia tracona przez pasożyta, który stracił żywiciela
+
+
     private boolean running = false;
     private boolean paused = false;
-    private WorldMap map;
-    private List<Animal> animals;
     private int day=1;
     private int sleepTime=500;
     public int allAnimalsCnt;
     public int ageCnt=0;
 
+    private final List<Animal> animals = new ArrayList<>();
+    private final WorldMap map;
     private SimulationPresenter presenter;
 
     public Simulation(int mapHeight, int mapWidth, int grassNum, int grassEnergy,
@@ -70,23 +72,11 @@ public class Simulation implements Runnable{
         this.parasiteEnergyLoss = parasiteEnergyLoss;
 
         this.map=new WorldMap(mapWidth, mapHeight);
-        animals=new ArrayList<>();
         this.allAnimalsCnt = animalNum;
 
         initializeMap();
 
         System.out.println("Łącznie zwierząt: " + animals.size());
-    }
-    public void togglePause() {
-        this.paused = !this.paused;
-    }
-
-    public boolean isPaused() {
-        return paused;
-    }
-
-    public void setSleepTime(int sleepTime) {
-        this.sleepTime = sleepTime;
     }
 
     private void initializeMap(){
@@ -116,55 +106,21 @@ public class Simulation implements Runnable{
                 }
             }
         }
-
         for(int i = 0; i < grassNum; i++) {
             map.addRandomPlant();
         }
     }
 
 
-    public void setPresenter(SimulationPresenter presenter) {
-        this.presenter = presenter;
-    }
-
-    public WorldMap getMap() {
-        return map;
-    }
-
-    public int getDay() {
-        return day;
-    }
-    public int getAnimalCount() {
-        return animals.size();
-    }
-    public int getPlantCount() {
-        return map.plantCount();
-    }
-    public int getFreeSpaces() {
-        return map.freeSpaces();
-    }
-
-    public int getAnimalEnergy() {
-        return animalEnergy;
-    }
-
-    private boolean shouldContinue() {
-        // Warunki stopu symulacji
-        return !animals.isEmpty();
-    }
-
-
     @Override
     public void run() {
-        day=1;
         running=true;
+        day=1;
         while(running && shouldContinue()){
             if (!isPaused()) {
                 runOneDay();
                 day++;
             }
-
-
             try{
                 Thread.sleep(sleepTime);
             }catch (InterruptedException e){
@@ -173,33 +129,16 @@ public class Simulation implements Runnable{
                 break;
             }
         }
-
-
     }
+
     public void runOneDay(){
         synchronized (animals){
             // 1. Obniżenie energii i usunięcie martwych zwierzaków z mapy.
 
             removeAllDeadAnimals();
 
+            assignParasiteHosts();
             // 2. Skręt i przemieszczenie każdego zwierzaka.
-
-                // 2.1 Przypisanie hosta do pasożyta
-            for (Animal animal : animals) {
-                if(animal instanceof Parasite parasite && parasite.getHost()==null){
-                    List<Animal> animalsAtPos=map.getAnimalsAt(parasite.getPosition());
-                    for(Animal possibleHost: animalsAtPos){
-                        if(possibleHost instanceof GoodAnimal host && host.isAlive()){
-                            parasite.addHost(host);
-                            host.setParasite(parasite);
-                            parasite.setInPanic(false);
-                            System.out.println("przypisano pasożyta -> host na " + host.getPosition());
-                            break;
-                        }
-                    }
-                }
-            }
-                //2.2 ruch
             for (Animal animal : animals) {
                 animal.increaseAge();
                 if (animal instanceof Parasite parasite) {
@@ -208,20 +147,10 @@ public class Simulation implements Runnable{
                     map.moveAnimal(animal);
                 }
             }
-                //2.3 zabieranie energii przez pasozyty
-            for(Animal animal : animals){
-                if (animal instanceof Parasite parasite) {
-                    GoodAnimal host=parasite.getHost();
-                    if(host!=null && host.isAlive()){ // ma hosta
-                        int gained=Math.min(host.getEnergy(),parasite.getEnergyTaken());
-                        parasite.addEnergy(gained);
-                        host.reduceEnergy(gained);
-                    }
-                }
-            }
+
+            drainEnergy();
 
             // 3. Konsumpcja roślin, na których pola weszły zwierzaki.
-
             eatPlants();
 
             System.out.println("Po jedzeniu:");
@@ -246,8 +175,39 @@ public class Simulation implements Runnable{
         if (presenter != null) {
             Platform.runLater(() -> presenter.updateStatistics(this));
         }
+    }
+
+    //Przypisanie hostów do pasożytów
+    private void assignParasiteHosts(){
+        for (Animal animal : animals) {
+            if(animal instanceof Parasite parasite && parasite.getHost()==null){
+                List<Animal> animalsAtPos=map.getAnimalsAt(parasite.getPosition());
+                for(Animal possibleHost: animalsAtPos){
+                    if(possibleHost instanceof GoodAnimal host && host.isAlive()){
+                        parasite.addHost(host);
+                        host.setParasite(parasite);
+                        parasite.setInPanic(false);
+                        System.out.println("przypisano pasożyta -> host na " + host.getPosition());
+                        break;
+                    }
+                }
+            }
+        }
+    }
 
 
+    //zabieranie energii od hostow przez pasozyty
+    private void drainEnergy(){
+        for(Animal animal : animals){
+            if (animal instanceof Parasite parasite) {
+                GoodAnimal host=parasite.getHost();
+                if(host!=null && host.isAlive()){ // ma hosta
+                    int gained=Math.min(host.getEnergy(),parasite.getEnergyTaken());
+                    parasite.addEnergy(gained);
+                    host.reduceEnergy(gained);
+                }
+            }
+        }
     }
 
     private void removeAllDeadAnimals(){
@@ -296,7 +256,6 @@ public class Simulation implements Runnable{
         }
     }
 
-    //todo: poprawic reproduce zeby sie nie duplikowalo bez sensu
     private void reproduce(){
         Random random = new Random();
         Set<Vector2d> positions = map.getAllAnimalPositions();
@@ -310,7 +269,6 @@ public class Simulation implements Runnable{
                     .filter(a->Animal.canReproduce(a.getEnergy(),minimalEnergyToReproduce)).toList();
 
             List<GoodAnimal> twoStrongestAnimals = goodAnimals.stream()
-//                    .filter(a -> Animal.canReproduce(a.getEnergy(), minimalEnergyToReproduce))
                     .sorted(Comparator.comparingInt(Animal::getEnergy).reversed() // najwięcej energii
                             .thenComparing(Animal::getAge).reversed() // najstarsze
                             .thenComparing(Animal::getOffspringNumber).reversed() // najwięcej dzieci
@@ -346,7 +304,6 @@ public class Simulation implements Runnable{
                     .filter(a->Animal.canReproduce(a.getEnergy(),minimalEnergyToReproduce)).toList();
 
             List<Parasite> twoStrongestParasites = parasites.stream()
-//                    .filter(a -> Animal.canReproduce(a.getEnergy(), minimalEnergyToReproduce))
                     .sorted(Comparator.comparingInt(Animal::getEnergy).reversed() // najwięcej energii
                             .thenComparing(Animal::getAge).reversed() // najstarsze
                             .thenComparing(Animal::getOffspringNumber).reversed() // najwięcej dzieci
@@ -405,12 +362,9 @@ public class Simulation implements Runnable{
         return sumOffspring / animalsCnt;
     }
 
-    public void stop() {
-        this.running = false;
-    }
 
     public String mostPopularGenome(){
-        if (animals==null || animals.isEmpty()) return "BRAK";
+        if (animals.isEmpty()) return "BRAK";
         Map<String, Integer> genomes = new HashMap<>();
         for (Animal animal: animals){
             String genomeString = animal.getGenome().toString();
@@ -423,7 +377,7 @@ public class Simulation implements Runnable{
 
     private void saveToCSV(){
 
-        String fileName = "simulation_stats_" +this.hashCode()+ ".csv";
+        String fileName = "statistics/simulation_stats_" +this.hashCode()+ ".csv";
         File file  = new File(fileName);
         boolean exists = file.exists();
 
@@ -450,8 +404,50 @@ public class Simulation implements Runnable{
         }
     }
 
+    public void togglePause() {
+        this.paused = !this.paused;
+    }
+
+    public void setSleepTime(int sleepTime) {
+        this.sleepTime = sleepTime;
+    }
+
+    public void setPresenter(SimulationPresenter presenter) {
+        this.presenter = presenter;
+    }
+    public boolean isPaused() {
+        return paused;
+    }
+    private boolean shouldContinue() {
+        // Warunki stopu symulacji
+        return !animals.isEmpty();
+    }
+
+    public void stop() {
+        this.running = false;
+    }
+
+    // GETTERS
+    public WorldMap getMap() {
+        return map;
+    }
+    public int getDay() {
+        return day;
+    }
+    public int getAnimalCount() {
+        return animals.size();
+    }
+    public int getPlantCount() {
+        return map.plantCount();
+    }
+    public int getFreeSpaces() {
+        return map.freeSpaces();
+    }
     public List<Animal> getAnimalsList(){
         return List.copyOf(animals);
+    }
+    public int getAnimalEnergy() {
+        return animalEnergy;
     }
 
 }

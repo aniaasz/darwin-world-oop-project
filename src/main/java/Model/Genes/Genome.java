@@ -1,7 +1,6 @@
 package Model.Genes;
 
 import java.util.Arrays;
-import java.util.List;
 import java.util.Random;
 
 public class Genome {
@@ -50,12 +49,17 @@ public class Genome {
         }
 
         int mutationsCount = random.nextInt(minMutation,maxMutation+1);
-        // todo:: naprawienie powtarzanie się losowanych indeksów do mutacji
-        for (int i = 0; i < mutationsCount; i++) {
+        //unikalne losowanie genów
+        boolean[] mutated=new boolean[len];
+        int mutationsDone=0;
+        while(mutationsDone<mutationsCount) {
             int randomIndex = random.nextInt(len);
-            childGenes[randomIndex] = random.nextInt(8);
+            if(!mutated[randomIndex]){
+                mutated[randomIndex]=true;
+                childGenes[randomIndex] = random.nextInt(8);
+                mutationsDone++;
+            }
         }
-
         return new Genome(childGenes);
     }
 

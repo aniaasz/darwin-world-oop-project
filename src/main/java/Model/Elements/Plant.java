@@ -1,22 +1,16 @@
 package Model.Elements;
 
-import Model.Genes.Genome;
 import Model.Util.Vector2d;
 
 public class Plant implements WorldElement {
-    private Vector2d position;
-    private int energy;
-    private Boolean eaten;
-    public Plant(Vector2d position/*,int energy*/)
-    {
+    private final Vector2d position;
+    private final Boolean eaten;
+
+    public Plant(Vector2d position) {
         this.position = position;
-//        this.energy = energy;
         this.eaten = false;
     }
-    public int getEnergy()
-    {
-        return energy;
-    }
+
     @Override
     public Vector2d getPosition() {
         return position;
@@ -27,7 +21,4 @@ public class Plant implements WorldElement {
         return !eaten;
     }
 
-    public void getEaten() {
-        eaten = true;
-    }
 }

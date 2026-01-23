@@ -4,9 +4,9 @@ package Model.Util;
 import java.util.*;
 
 public class RandomPositionGenerator implements Iterable<Vector2d>{
-    private int maxWidth;
-    private int maxHeight;
-    private int count;
+    private final int maxWidth;
+    private final int maxHeight;
+    private final int count;
 
     public RandomPositionGenerator(int maxWidth, int maxHeight, int grassCount) {
         this.maxWidth = maxWidth;
@@ -41,9 +41,8 @@ public class RandomPositionGenerator implements Iterable<Vector2d>{
             swaps.put(i,valR);
             swaps.put(r,valI);
             produced++;
-            int chosenPosition=valR;
-            int x=chosenPosition%maxWidth;
-            int y=chosenPosition%maxHeight;
+            int x= valR %maxWidth;
+            int y= valR %maxHeight;
             return new Vector2d(x,y);
         }
     }

@@ -9,7 +9,7 @@ import Model.Util.Vector2d;
 public abstract class Animal implements WorldElement{
     private MapDirection mapDirection;
     private Vector2d position;
-    private Genome genome;
+    private final Genome genome;
     private int energy;
     private int age;
     private int offspringNumber;
@@ -75,10 +75,6 @@ public abstract class Animal implements WorldElement{
         energy+=energyPoints;
     }
 
-    public void consumePlant(Plant plant) {
-        addEnergy(plant.getEnergy());
-        plant.getEaten();
-    }
     public static Boolean canReproduce(int energy, int minimalEnergyToReproduce){
         return energy >= minimalEnergyToReproduce;
     }

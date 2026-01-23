@@ -1,14 +1,16 @@
+package Model.Simulation;
+
 import Model.Elements.Animal;
 import Model.Elements.GoodAnimal;
+import Model.Elements.Plant;
 import Model.Genes.Genome;
 import Model.Map.WorldMap;
-import Model.Simulation.Simulation;
 import Model.Util.Vector2d;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Assertions.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class SimulationTest {
 
@@ -73,5 +75,41 @@ public class SimulationTest {
         Animal child=animals.stream().filter(animal -> animal!=a1 && animal!=a2 && animal!=a3 && animal!=a4).findFirst().orElseThrow();
         assertEquals(pos,child.getPosition());
         assertEquals(2*reproduceEnergy,child.getEnergy());
+    }
+
+    @Test
+    void eatPlantTest() {
+        WorldMap map=new WorldMap(3,3);
+        Plant p1=new Plant(new Vector2d(0,0));
+        Plant p2=new Plant(new Vector2d(1,0));
+        map.addPlant(p1);
+        map.addPlant(p2);
+
+        GoodAnimal a1=new GoodAnimal(new Vector2d(0,0),new Genome(5),10);
+        GoodAnimal a2=new GoodAnimal(new Vector2d(1,0),new Genome(5),5);
+        map.addAnimal(a1);
+        map.addAnimal(a2);
+
+        Simulation simulation=new Simulation(3,3,0,20,0,0,0,0,0,
+                0,0,0,5,0,0,0);
+        simulation.getMap().addPlant(p1);
+        simulation.getMap().addPlant(p2);
+
+        simulation.getMap().addAnimal(a1);
+        simulation.getMap().addAnimal(a2);
+
+        //wywolanie private metody
+        try {
+            var method = Simulation.class.getDeclaredMethod("eatPlants");
+            method.setAccessible(true);
+            method.invoke(simulation);
+        } catch (Exception e) {
+            fail("Nie udało się wywołać eatPlants: " + e.getMessage());
+        }
+        assertEquals(30, a1.getEnergy());
+        assertEquals(25,a2.getEnergy());
+        List<Plant> remainingPlants=simulation.getMap().getAllPlants();
+        assertFalse(remainingPlants.contains(p1));
+        assertFalse(remainingPlants.contains(p2));
     }
 }

@@ -21,10 +21,5 @@ public class GoodAnimal extends Animal {
             this.parasite=null;
         }
     }
-    public void reduceParasiteEnergy(){
-        if (parasite!=null){
-            super.reduceEnergy(parasite.getEnergyTaken());
-        }
-    }
 
 }
