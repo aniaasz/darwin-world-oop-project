@@ -1,5 +1,5 @@
 package Model.Map;
 
 public class WorldMapTest {
-    //todo: zrobic test na rozmnazanie
+    //todo: zrobic test na poruszanie
 }

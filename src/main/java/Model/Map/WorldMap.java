@@ -17,6 +17,8 @@ public class WorldMap {
     private final Map<Vector2d, List<Animal>> animals = new HashMap<>();
     private final Map<Vector2d, Plant> plants = new HashMap<>();
     private final List<MapChangeListener> observers = new ArrayList<>();
+    private List<Vector2d> freeJungleFields = new ArrayList<>();
+    private List<Vector2d> freeSteppeFields = new ArrayList<>();
 
     // DŻUNGLA
     private final int jungleHeight;
@@ -36,6 +38,19 @@ public class WorldMap {
         this.jungleXEnd = jungleXStart+jungleWidth;
         this.jungleYStart = (height - jungleHeight) / 2;
         this.jungleYEnd = jungleYStart + jungleHeight;
+
+
+        for (int x = 0; x <= width; x++) {
+            for (int y = 0; y <= height; y++) {
+                Vector2d pos = new Vector2d(x, y);
+                if (isJungle(pos)) {
+                    freeJungleFields.add(pos);
+                } else {
+                    freeSteppeFields.add(pos);
+                }
+            }
+        }
+
     }
 
     public Boundary getCurrentBounds() {
@@ -138,45 +153,46 @@ public class WorldMap {
 
     private Vector2d getRandomPlantPosition(){
         Random random = new Random();
+        Vector2d position = null;
 
         // czy pojawia się w dżungli (80% szans)
         boolean spawnInJungle = random.nextDouble() < 0.8;
 
-        int x, y;
-
-        if (spawnInJungle) {
+        if (spawnInJungle && !freeJungleFields.isEmpty()) {
             // losuj w dżungli
-            x = jungleXStart + random.nextInt(jungleWidth);
-            y = jungleYStart + random.nextInt(jungleHeight);
-        } else {
-            // losuj na całej mapie
-            x = random.nextInt(upperRight.getX() + 1);
-            y = random.nextInt(upperRight.getY() + 1);
+            position = freeJungleFields.get(random.nextInt(freeJungleFields.size()));
+            freeJungleFields.remove(position);
+        } else if (!spawnInJungle && !freeSteppeFields.isEmpty()) {
+            // losuj na stepie
+            position = freeSteppeFields.get(random.nextInt(freeSteppeFields.size()));
+            freeSteppeFields.remove(position);
+        }
+        // jak wylosowała sie dżungla ale już jest cała zapełniona to losujemy na stepie
+        else if (spawnInJungle && !freeSteppeFields.isEmpty()) {
+            position = freeSteppeFields.get(random.nextInt(freeSteppeFields.size()));
+            freeSteppeFields.remove(position);
         }
 
-        return new Vector2d(x, y);
+        return position;
     }
 
     public void addRandomPlant() {
         Vector2d position = getRandomPlantPosition();
-
-        // todo:: zmiana jakoś algorytmu aby nie bylo ilosci losowan
-        int attempts = 0;
-        while (objectAt(position) instanceof Plant && attempts < 100) {
-            position = getRandomPlantPosition();
-            attempts++;
-        }
-
-        Plant plant = new Plant(position);
-
-        if (!(objectAt(position) instanceof Plant)) {
+        if (position != null) {
+            Plant plant = new Plant(position);
             addPlant(plant);
         }
     }
 
 
     public void removePlant(Plant plant) {
-        plants.remove(plant.getPosition());
+        Vector2d pos = plant.getPosition();
+        plants.remove(pos);
+        if (isJungle(pos)) {
+            freeJungleFields.add(pos);
+        } else {
+            freeSteppeFields.add(pos);
+        }
     }
 
     public List<Plant> getAllPlants() {

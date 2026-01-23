@@ -29,8 +29,7 @@ public class GenomeTest {
 
         //then
         assertEquals(5,cnt);
-
-
+        assertEquals(5,genomeLength-cnt);
     }
 
     @Test
@@ -55,6 +54,7 @@ public class GenomeTest {
 
         //then
         assertEquals(8,cnt);
+        assertEquals(2,genomeLength-cnt);
     }
 
     @Test
@@ -78,7 +78,8 @@ public class GenomeTest {
         }
 
         //then
-        assertEquals(3,cnt);
+        assertEquals(8,cnt);  // round zaokragle w gore
+        assertEquals(2,genomeLength-cnt);
     }
 
 }
